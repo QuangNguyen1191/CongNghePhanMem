@@ -112,8 +112,9 @@ public sealed class TimKiemMH : ManHinh
         _hd.MoDong += h => MoManHinh?.Invoke("HoaDon", h.MaHoaDon);
         _kh.Them("Mã KH", k => k.MaKh, 70).Them("Mã TK", k => k.MaTk ?? "Không", 70, mau: k => k.MaTk == null ? GiaoDien.ChuPhu : null).Them("Họ tên", k => k.HoTen, 170, fill: true).Them("SĐT", k => k.Sdt, 105).Them("Email", k => k.Email, 170)
             .Them("Tỉnh / thành", k => k.TinhThanh, 130).TrangThai("Hạng", k => k.HangThanhVien, Nhan.HangThanhVien, 85).So("Điểm", k => k.DiemTichLuy, 70);
-        _sp.Them("Mã SP", s => s.MaSp, 70).Them("Mã loại", s => s.MaLoaiSp, 70).Them("Tên sản phẩm", s => s.TenSp, 220, fill: true).Them("Loại", s => s.TenLoaiSp, 110).Them("Màu", s => s.MauSac, 100)
-            .Them("Size", s => s.KichCo, 55).Tien("Đơn giá", s => s.DonGia, 100).So("Tồn", s => s.SoLuong, 60)
+        _sp.Them("Mã SP", s => s.MaSp, 70).Them("Mã loại", s => s.MaLoaiSp, 70).Tien("Đơn giá", s => s.DonGia, 100)
+            .Them("Tên sản phẩm", s => s.TenSp, 220, fill: true).Them("Loại", s => s.TenLoaiSp, 110).Them("Màu", s => s.MauSac, 100)
+            .Them("Size", s => s.KichCo, 55).So("Tồn", s => s.SoLuong, 60)
             .TrangThai("Trạng thái", s => s.TrangThai, Nhan.TrangThaiSanPham, 95);
 
         // ---- hop / giao viet san

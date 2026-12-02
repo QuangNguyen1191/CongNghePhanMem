@@ -1,4 +1,4 @@
-using DTO;
+﻿using DTO;
 
 namespace DAL;
 
@@ -23,21 +23,22 @@ public class ThongKeDAL
     }
 
     // 5b. Thu theo ky. kieu: THANG | QUY | NAM. nam = null: tat ca cac nam
-    public List<DongGom> ThuTheoKy(string kieu, int? nam) =>
+    public List<DongGom> ThuTheoKy(string kieu, int? nam, int? tuNam = null) =>
         DbHelper.Query<DongGom>($@"SELECT nam, ky, SUM(tong_tien) AS tien FROM (
                 SELECT YEAR(ngay_lap) AS nam, {BieuThucKy(kieu, "ngay_lap")} AS ky, tong_tien
-                FROM HOA_DON WHERE trang_thai = 'DA_THANH_TOAN' AND (@nam IS NULL OR YEAR(ngay_lap) = @nam)) x
-            GROUP BY nam, ky", new { nam });
+                FROM HOA_DON WHERE trang_thai = 'DA_THANH_TOAN' AND (@nam IS NULL OR YEAR(ngay_lap) = @nam)
+                AND (@tuNam IS NULL OR YEAR(ngay_lap) >= @tuNam)) x
+            GROUP BY nam, ky", new { nam, tuNam });
 
     // 5b. Chi theo ky = tien nhap hang + tien hoan doi tra
-    public List<DongGom> ChiTheoKy(string kieu, int? nam) =>
+    public List<DongGom> ChiTheoKy(string kieu, int? nam, int? tuNam = null) =>
         DbHelper.Query<DongGom>($@"SELECT nam, ky, SUM(tien) AS tien FROM (
                 SELECT YEAR(ngay_nhap) AS nam, {BieuThucKy(kieu, "ngay_nhap")} AS ky, tong_tien AS tien FROM PHIEU_NHAP
                 UNION ALL
                 SELECT YEAR(ngay_hoan), {BieuThucKy(kieu, "ngay_hoan")}, tien_hoan FROM DOI_TRA_HANG
                 WHERE trang_thai = 'HOAN_TAT' AND tien_hoan > 0) x
-            WHERE @nam IS NULL OR nam = @nam
-            GROUP BY nam, ky", new { nam });
+            WHERE (@nam IS NULL OR nam = @nam) AND (@tuNam IS NULL OR nam >= @tuNam)
+            GROUP BY nam, ky", new { nam, tuNam });
 
     // 5c. Theo nhan vien va nam
     public List<DongGom> TheoNhanVienNam() =>

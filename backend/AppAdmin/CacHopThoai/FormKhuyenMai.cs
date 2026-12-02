@@ -17,7 +17,7 @@ public sealed class FormKhuyenMai : FormNhap
     private readonly DateTimePicker _kt = GiaoDien.Ngay();
     private readonly CheckBox _coPhanTram = new() { Text = "Có", AutoSize = true, Margin = new Padding(0, 6, 6, 0) };
     private readonly NumericUpDown _phanTram = GiaoDien.So(100, 90, 2);
-    private readonly Panel _chiTiet = new() { Width = 600, Height = 250 };
+    private readonly Panel _chiTiet = new() { Width = 600, Height = 290 };
 
     private readonly BindingList<CtKmSanPhamDTO> _dsSp = new();
     private readonly BindingList<CtKmHoaDonDTO> _dsMuc = new() { AllowNew = true };
@@ -100,12 +100,18 @@ public sealed class FormKhuyenMai : FormNhap
                 };
                 var them = GiaoDien.NutPhu("Thêm sản phẩm...  (Insert)");
                 them.Click += (_, _) => ThemSanPham();
-                g.KeyDown += (_, e) => { if (e.KeyCode == Keys.Insert) ThemSanPham(); };
-                DatBang(g, them, "Thêm SP dùng % ở ô \"% giảm hiển thị\" (mặc định 10%), sửa từng dòng trong bảng. Delete để xóa dòng.");
+                g.KeyDown += (_, e) =>
+                {
+                    if (e.KeyCode == Keys.Insert) ThemSanPham();
+                    else if (e.Control && e.KeyCode == Keys.I) DocExcelSanPham();
+                };
+                DatBang(g, "Thêm SP dùng % ở ô \"% giảm hiển thị\" (mặc định 10%), sửa từng dòng trong bảng. Delete để xóa dòng. "
+                           + "Danh sách dài (vd cả bộ sưu tập xả hàng): đọc từ Excel cột Mã SP, % giảm.",
+                    them, NutExcel(DocExcelSanPham), NutMau(() => new ExcelBLL().MauKmSanPham(), "Mau_KM_SanPham"));
                 break;
             case "HOA_DON":
                 DatBang(BangSua(_dsMuc, ("MucApDungHoaDon", "Hóa đơn từ (đ)", 200, false, "N0"), ("PhanTramGiamGia", "% giảm", 100, false, "0.##")),
-                    null, "Gõ vào dòng trống cuối bảng để thêm mức. Hóa đơn đạt nhiều mức thì lấy mức giảm cao nhất.");
+                    "Gõ vào dòng trống cuối bảng để thêm mức. Hóa đơn đạt nhiều mức thì lấy mức giảm cao nhất.");
                 break;
             case "VOUCHER":
                 var gv = BangSua(_dsVoucher, ("MaVoucher", "Mã voucher", 200, false, null), ("PhanTramGiamGia", "% giảm", 100, false, "0.##"));
@@ -119,9 +125,12 @@ public sealed class FormKhuyenMai : FormNhap
                     e.Cancel = true;
                     HopThoai.Canh("Mã voucher đã lưu không xóa được (có thể đã dùng trong đơn hàng). Muốn ngừng mã: kết thúc chương trình.");
                 };
-                DatBang(gv, null, maCu.Count > 0
-                    ? "Mã đã lưu chỉ sửa được % giảm. Gõ vào dòng trống cuối bảng để thêm mã mới."
-                    : "Gõ vào dòng trống cuối bảng để thêm mã. Mã tự viết hoa, không được trùng với KM khác.");
+                gv.KeyDown += (_, e) => { if (e.Control && e.KeyCode == Keys.I) DocExcelVoucher(); };
+                DatBang(gv, (maCu.Count > 0
+                        ? "Mã đã lưu chỉ sửa được % giảm. Gõ vào dòng trống cuối bảng để thêm mã mới."
+                        : "Gõ vào dòng trống cuối bảng để thêm mã. Mã tự viết hoa, không được trùng với KM khác.")
+                    + " Nhiều mã (vd phát cho KOL, đối tác): đọc từ Excel cột Mã voucher, % giảm.",
+                    NutExcel(DocExcelVoucher), NutMau(() => new ExcelBLL().MauVoucher(), "Mau_Voucher"));
                 break;
             default:
                 var bang = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(0, 8, 0, 0) };
@@ -150,13 +159,86 @@ public sealed class FormKhuyenMai : FormNhap
         }
     }
 
-    private void DatBang(DataGridView g, Control? nut, string ghiChu)
+    // Bang chi tiet + hang nut (neu co) + ghi chu o duoi (ghi chu xuong dong rieng khi co nut)
+    private void DatBang(DataGridView g, string ghiChu, params Control[] nuts)
     {
-        var duoi = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40, Padding = new Padding(0, 4, 0, 0) };
-        if (nut != null) duoi.Controls.Add(nut);
-        duoi.Controls.Add(new Label { Text = ghiChu, AutoSize = true, MaximumSize = new Size(nut == null ? 580 : 380, 0), ForeColor = GiaoDien.ChuPhu, Margin = new Padding(0, 4, 0, 0) });
+        var duoi = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, Padding = new Padding(0, 4, 0, 0) };
+        duoi.Controls.AddRange(nuts);
+        var chu = new Label { Text = ghiChu, AutoSize = true, MaximumSize = new Size(590, 0), ForeColor = GiaoDien.ChuPhu, Margin = new Padding(0, 4, 0, 0) };
+        duoi.Controls.Add(chu);
+        if (nuts.Length > 0) duoi.SetFlowBreak(nuts[^1], true);
         _chiTiet.Controls.Add(g);
         _chiTiet.Controls.Add(duoi);
+    }
+
+    private static Button NutExcel(Action lam)
+    {
+        var n = GiaoDien.NutPhu("Đọc từ Excel  (Ctrl+I)");
+        n.Click += (_, _) => lam();
+        return n;
+    }
+
+    private Button NutMau(Func<byte[]> tao, string ten)
+    {
+        var n = GiaoDien.NutPhu("Tải file mẫu");
+        n.Click += (_, _) => XuatFile.LuuExcel(this, tao(), ten);
+        return n;
+    }
+
+    // Excel -> danh sach SP duoc giam cua chuong trinh dang soan. Chi them vao bang, bam Luu moi ghi CSDL.
+    // SP da co trong bang thi lay % moi trong file (khong tao dong trung).
+    private void DocExcelSanPham()
+    {
+        var file = XuatFile.ChonFileExcel(this);
+        if (file == null) return;
+        if (!ThaoTac.Chay("Đọc Excel sản phẩm giảm giá", () =>
+            {
+                using var s = File.OpenRead(file);
+                return new ExcelBLL().DocKmSanPham(s);
+            }, out var kq)) return;
+        var daCo = kq.HopLe.Count(c => _dsSp.Any(d => d.MaSp == c.MaSp));
+        using var xem = new FormXemTruocExcel<CtKmSanPhamDTO>("Xem trước sản phẩm giảm giá từ Excel", kq, l => l
+            .Them("Mã SP", c => c.MaSp, 70).Them("% giảm", c => c.PhanTramGiamGia, 70, "0.##", canPhai: true)
+            .Them("Sản phẩm", c => _spTheoMa.TryGetValue(c.MaSp, out var s) ? $"{s.TenSp} - {s.MauSac} - {s.KichCo}" : "", 260, fill: true),
+            "Thêm vào chương trình",
+            $"Thêm {kq.HopLe.Count} sản phẩm giảm giá vào chương trình đang soạn?\n\n"
+            + (daCo > 0 ? $"• {daCo} SP đã có trong bảng: lấy % giảm mới trong file.\n" : "")
+            + "• Bước này CHƯA ghi vào CSDL: bấm Lưu chương trình mới lưu vào bảng CT_KM_SAN_PHAM.");
+        if (xem.ShowDialog(this) != DialogResult.OK) return;
+        foreach (var c in kq.HopLe)
+        {
+            var cu = _dsSp.FirstOrDefault(d => d.MaSp == c.MaSp);
+            if (cu != null) cu.PhanTramGiamGia = c.PhanTramGiamGia;
+            else _dsSp.Add(new CtKmSanPhamDTO { MaKm = _cu?.MaKm ?? "", MaSp = c.MaSp, PhanTramGiamGia = c.PhanTramGiamGia });
+        }
+        _dsSp.ResetBindings();
+    }
+
+    // Excel -> danh sach ma voucher. Ma da co trong bang thi lay % moi.
+    private void DocExcelVoucher()
+    {
+        var file = XuatFile.ChonFileExcel(this);
+        if (file == null) return;
+        if (!ThaoTac.Chay("Đọc Excel voucher", () =>
+            {
+                using var s = File.OpenRead(file);
+                return new ExcelBLL().DocVoucher(s, _cu?.MaKm);
+            }, out var kq)) return;
+        var daCo = kq.HopLe.Count(v => _dsVoucher.Any(d => string.Equals(d.MaVoucher, v.MaVoucher, StringComparison.OrdinalIgnoreCase)));
+        using var xem = new FormXemTruocExcel<CtKmVoucherDTO>("Xem trước mã voucher từ Excel", kq, l => l
+            .Them("Mã voucher", v => v.MaVoucher, 200, fill: true).Them("% giảm", v => v.PhanTramGiamGia, 90, "0.##", canPhai: true),
+            "Thêm vào chương trình",
+            $"Thêm {kq.HopLe.Count} mã voucher vào chương trình đang soạn?\n\n"
+            + (daCo > 0 ? $"• {daCo} mã đã có trong bảng: lấy % giảm mới trong file.\n" : "")
+            + "• Bước này CHƯA ghi vào CSDL: bấm Lưu chương trình mới lưu vào bảng CT_KM_VOUCHER.");
+        if (xem.ShowDialog(this) != DialogResult.OK) return;
+        foreach (var v in kq.HopLe)
+        {
+            var cu = _dsVoucher.FirstOrDefault(d => string.Equals(d.MaVoucher, v.MaVoucher, StringComparison.OrdinalIgnoreCase));
+            if (cu != null) cu.PhanTramGiamGia = v.PhanTramGiamGia;
+            else _dsVoucher.Add(new CtKmVoucherDTO { MaKm = _cu?.MaKm ?? "", MaVoucher = v.MaVoucher, PhanTramGiamGia = v.PhanTramGiamGia });
+        }
+        _dsVoucher.ResetBindings();
     }
 
     // Bang sua truc tiep, gan voi BindingList<T>

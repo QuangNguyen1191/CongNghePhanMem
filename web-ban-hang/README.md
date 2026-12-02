@@ -53,12 +53,15 @@ Phím tắt không chạy khi đang gõ trong ô nhập.
 Test chạy trên trình duyệt thật và gọi API thật, nên cần:
 
 1. CSDL vừa nạp `QL_BanThoiTrang_DuLieuMau.sql` (dùng tài khoản mẫu `khach01`, `khach02`, `khach15`, mật khẩu `123456`).
-2. WebApi đang chạy ở cổng 5212.
+2. WebApi **test**, không phải WebApi demo.
+
+**Cách chạy đúng: bấm đúp `CHAY_TEST.bat` ở thư mục gốc.** Script tạo CSDL riêng `QL_BanThoiTrang_Test`, bật WebApi test cổng 5213
+và web test cổng 5175 (`WEB_URL`, `VITE_API_URL`, `API_URL`), nên web demo 5173 và CSDL demo không bị ghi đơn, giỏ hàng rác.
+`e2e/chan-moi-truong-demo.ts` (globalSetup) dừng ngay nếu web là 5173 hoặc API là 5212 (cố ý chạy vào demo: `QLBTT_CHO_PHEP_DEMO=1`).
 
 ```
 npx playwright install chromium   # chỉ lần đầu
-npm run test:e2e                  # tự bật `npm run dev` nếu chưa chạy
-npm run test:e2e:report           # xem báo cáo HTML
+npm run test:e2e:report           # xem báo cáo HTML của lần chạy gần nhất
 ```
 
 `e2e/07-vang-lai.spec.ts` (v3) thử mua không cần tài khoản: xác thực SĐT bằng OTP (mã demo hiện trên trang), đặt hàng,

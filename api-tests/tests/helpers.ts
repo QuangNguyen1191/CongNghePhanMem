@@ -1,6 +1,6 @@
 import { APIRequestContext, APIResponse, expect, request } from '@playwright/test';
 
-export const BASE = process.env.API_URL ?? 'http://localhost:5212';
+export const BASE = process.env.API_URL ?? 'http://localhost:5213';
 export const MAT_KHAU = '123456';
 
 // Hau to duy nhat moi lan chay, de chay lai nhieu lan tren cung CSDL khong bi trung ten / email / SDT

@@ -89,6 +89,20 @@ public class SanPhamBLL
         QuyTac.CanTimThay(_dal.Sua(s) == 1, "Không tìm thấy sản phẩm");
     }
 
+    // Cap nhat gia ban hang loat (vd doi gia theo mua, tu file Excel). Tat ca hoac khong: 1 giao dich.
+    public int CapNhatGia(List<CapNhatGiaDTO> ds)
+    {
+        QuyTac.KiemTra(ds.Count > 0, "Không có dòng nào để cập nhật giá");
+        QuyTac.KiemTra(ds.All(d => d.GiaMoi > 0), "Đơn giá mới phải lớn hơn 0");
+        QuyTac.KiemTra(ds.Select(d => d.MaSp).Distinct(StringComparer.OrdinalIgnoreCase).Count() == ds.Count, "Mã sản phẩm bị lặp");
+        return DbHelper.GiaoDich(tx =>
+        {
+            foreach (var d in ds)
+                QuyTac.CanTimThay(_dal.CapNhatGia(d.MaSp, d.GiaMoi, tx) == 1, $"Không tìm thấy sản phẩm {d.MaSp}");
+            return ds.Count;
+        });
+    }
+
     public void NgungBan(string ma, bool ngung) =>
         QuyTac.CanTimThay(_dal.DoiTrangThai(ma, ngung ? "NGUNG_BAN" : "DANG_BAN") == 1, "Không tìm thấy sản phẩm");
 

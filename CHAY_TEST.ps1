@@ -59,6 +59,10 @@ $pass = ([regex]::Matches($kt, 'PASS')).Count
 $fail = ([regex]::Matches($kt, 'FAIL')).Count
 $ketQua['Kiem thu CSDL (SQL)'] = "$pass PASS, $fail FAIL"
 Write-Host $ketQua['Kiem thu CSDL (SQL)']
+# CSDL khong lung (yeu cau 1): moi KH co hoa don, moi NCC co phieu nhap, moi SP da nhap + da ban, tong tien khop...
+$kl = sqlcmd -S $may -E -C -I -W -f 65001 -d $csdl -i (Join-Path $goc 'du-lieu-test\sql\KiemTra_CSDL_KhongLung.sql') 2>&1 | Out-String
+$ketQua['CSDL khong lung'] = "$(([regex]::Matches($kl, '\(OK\)')).Count) DAT, $(([regex]::Matches($kl, '\(LOI\)')).Count) LUNG"
+Write-Host $ketQua['CSDL khong lung']
 
 # ---- 3. build ra thu muc rieng (khong khoa file cua ban demo dang chay)
 Buoc '3. Build backend (thu muc rieng)'

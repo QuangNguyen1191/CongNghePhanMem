@@ -37,8 +37,10 @@ Lớp giao diện không gọi DAL. Cấu hình kết nối và nhật ký SQL �
 4. Trong Swagger: gọi `POST /api/tai-khoan/dang-nhap/web-staff` với `quanly` / `123456`, copy `token`,
    bấm Authorize và dán vào để thử các API khác.
 
-Chạy test: sửa chuỗi kết nối qua biến môi trường `QLBTT_KET_NOI` (mặc định `sa` / `Strong!Pass123` trên localhost), rồi
-`dotnet test Tests`. Test có tạo thêm hóa đơn, đơn, phiếu nhập; muốn sạch thì tạo lại CSDL.
+Chạy test: bấm đúp `CHAY_TEST.bat` ở thư mục gốc (tạo lại CSDL riêng `QL_BanThoiTrang_Test` rồi chạy xUnit, API, E2E).
+Chạy riêng `dotnet test Tests` thì mặc định nối vào `QL_BanThoiTrang_Test` (Windows Authentication), đổi bằng biến `QLBTT_KET_NOI`.
+Test có tạo thêm hóa đơn, đơn, phiếu nhập, nên **bị chặn nếu chuỗi kết nối trỏ vào CSDL demo `QL_BanThoiTrang`**
+(`MoiTruong.KhongChoChayVaoCsdlDemo` trong `Tests/ChungTest.cs`; cố ý chạy vào demo: `QLBTT_CHO_PHEP_DEMO=1`).
 
 Test API bằng Playwright (121 test, gọi HTTP vào WebApi đang chạy): xem `../api-tests/README.md`.
 

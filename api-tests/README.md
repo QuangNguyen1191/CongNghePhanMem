@@ -24,19 +24,23 @@ Test đăng ký và khách vãng lai cần API chạy ở môi trường Develop
 
 ## Chạy
 
-1. Tạo CSDL và nạp dữ liệu mẫu (xem `database/README.md`). Test dựa vào dữ liệu mẫu: tài khoản `quanly`, `thungan1`, `khach01`,
-   `khach15` (bị khóa), `LSP01`, `NCC01`..`NCC04`, KM02 (hóa đơn từ 1 triệu giảm 5%), voucher `WELCOME10`.
-2. Chạy API: `dotnet run --project backend/WebApi` (mặc định http://localhost:5212).
-3. Trong thư mục này:
+**Cách chạy đúng: bấm đúp `CHAY_TEST.bat` ở thư mục gốc.** Script tạo CSDL riêng `QL_BanThoiTrang_Test` từ dữ liệu mẫu,
+bật WebApi test ở cổng **5213** trỏ vào CSDL đó rồi chạy bộ test này. CSDL demo `QL_BanThoiTrang` không bị đụng tới.
+
+Test có thêm / sửa / hủy dữ liệu thật (sản phẩm "SP test…", đơn, hóa đơn, khuyến mãi). Vì vậy **không chạy vào WebApi demo cổng 5212**:
+`chan-moi-truong-demo.ts` (globalSetup) báo lỗi và dừng ngay nếu `API_URL` là cổng 5212, hoặc chưa có WebApi test ở 5213.
+Muốn cố ý chạy vào demo thì đặt `QLBTT_CHO_PHEP_DEMO=1` (sau đó chạy `demo_LAM_MOI_DU_LIEU.bat` để dọn).
+
+Chạy lại riêng 1 file khi WebApi test (do `CHAY_TEST.bat`) đang bật:
 
 ```
 npm install
-npx playwright test                 # chạy hết
-npx playwright test tests/05-ban-hang.spec.ts   # 1 file
-npx playwright show-report          # xem báo cáo HTML
+npx playwright test tests/05-ban-hang.spec.ts   # mặc định API_URL = http://localhost:5213
+npx playwright show-report                      # xem báo cáo HTML
 ```
 
-API ở địa chỉ khác thì đặt biến `API_URL`, ví dụ `API_URL=http://localhost:5000 npx playwright test`.
+Test dựa vào dữ liệu mẫu: tài khoản `quanly`, `thungan1`, `khach01`, `khach15` (bị khóa), `LSP01`, `NCC01`..`NCC04`,
+KM02 (hóa đơn từ 1 triệu giảm 5%), voucher `WELCOME10`.
 
 ## Lỗi backend tìm ra và đã sửa
 

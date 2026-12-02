@@ -141,6 +141,102 @@ public class ExcelBLL
         });
     }
 
+    // ---------------------------------------------------------------- cap nhat gia ban hang loat
+    // Giong KiotViet / Sapo / Shopify: tai bang gia hien tai ra Excel, sua cot "Đơn giá mới" o cac dong can doi, nap lai.
+    // Dong de trong "Đơn giá mới" hoac bang gia cu thi bo qua (khong doi).
+    private static readonly string[] CotCapNhatGia = { "Mã SP*", "Tên sản phẩm", "Màu sắc", "Kích cỡ", "Đơn giá hiện tại", "Đơn giá mới*" };
+
+    // File mau = bang gia hien tai cua cac SP (thuong la danh sach dang loc tren man hinh), cot "Đơn giá mới" de trong
+    public byte[] MauCapNhatGia(IEnumerable<SanPhamDTO> ds)
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.Worksheets.Add("Cập nhật giá");
+        for (var c = 0; c < CotCapNhatGia.Length; c++) ws.Cell(1, c + 1).Value = CotCapNhatGia[c];
+        DongTieuDe(ws.Range(1, 1, 1, CotCapNhatGia.Length));
+        var r = 2;
+        foreach (var s in ds)
+        {
+            ws.Cell(r, 1).Value = s.MaSp;
+            ws.Cell(r, 2).Value = s.TenSp;
+            ws.Cell(r, 3).Value = s.MauSac;
+            ws.Cell(r, 4).Value = s.KichCo;
+            ws.Cell(r, 5).Value = s.DonGia;
+            ws.Cell(r, 5).Style.NumberFormat.Format = DinhDangTien;
+            ws.Cell(r, 6).Style.NumberFormat.Format = DinhDangTien;
+            ws.Cell(r, 6).Style.Fill.BackgroundColor = XLColor.FromHtml("#FFF7D6");
+            r++;
+        }
+        ws.Cell(r + 1, 1).Value = "Cột có dấu * là bắt buộc. Chỉ điền \"Đơn giá mới\" ở dòng cần đổi giá, dòng để trống sẽ giữ giá cũ.";
+        ws.Cell(r + 1, 1).Style.Font.Italic = true;
+        ws.SheetView.FreezeRows(1);
+        ws.Columns().AdjustToContents();
+        return Luu(wb);
+    }
+
+    public KetQuaDocExcelDTO<CapNhatGiaDTO> DocCapNhatGia(Stream file)
+    {
+        var sp = new SanPhamBLL().LayTatCa().ToDictionary(s => s.MaSp, StringComparer.OrdinalIgnoreCase);
+        var daCo = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return Doc(file, CotCapNhatGia, d =>
+        {
+            var giaMoi = d.So(5);
+            if (giaMoi == null) return null;                       // khong dien gia moi -> giu gia cu
+            var ma = d.Chuoi(0, batBuoc: true)!.ToUpper();
+            QuyTac.KiemTra(sp.TryGetValue(ma, out var s), $"Không có sản phẩm {ma}");
+            QuyTac.KiemTra(giaMoi > 0, "Đơn giá mới phải lớn hơn 0");
+            QuyTac.KiemTra(daCo.Add(ma), $"Sản phẩm {ma} bị lặp trong file");
+            if (giaMoi == s!.DonGia) return null;                  // bang gia cu -> khong can doi
+            return new CapNhatGiaDTO
+            {
+                MaSp = s.MaSp, TenSp = s.TenSp, MauSac = s.MauSac, KichCo = s.KichCo, GiaCu = s.DonGia, GiaMoi = giaMoi.Value
+            };
+        });
+    }
+
+    public int NhapCapNhatGia(List<CapNhatGiaDTO> ds) => new SanPhamBLL().CapNhatGia(ds);
+
+    // ---------------------------------------------------------------- khuyen mai theo san pham: danh sach SP duoc giam
+    private static readonly string[] CotKmSanPham = { "Mã SP*", "% giảm*" };
+    public byte[] MauKmSanPham() => Mau("SP giảm giá", CotKmSanPham, new object[] { "SP001", 20 });
+
+    public KetQuaDocExcelDTO<CtKmSanPhamDTO> DocKmSanPham(Stream file)
+    {
+        var sp = new SanPhamBLL().LayTatCa().ToDictionary(s => s.MaSp, StringComparer.OrdinalIgnoreCase);
+        var daCo = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return Doc(file, CotKmSanPham, d => new CtKmSanPhamDTO
+        {
+            MaSp = d.Chuoi(0, batBuoc: true)!.ToUpper(), PhanTramGiamGia = d.So(1, batBuoc: true)!.Value
+        }, c =>
+        {
+            QuyTac.KiemTra(sp.TryGetValue(c.MaSp, out var s), $"Không có sản phẩm {c.MaSp}");
+            QuyTac.KiemTra(s!.TrangThai == "DANG_BAN", $"Sản phẩm {c.MaSp} đang ngừng bán");
+            QuyTac.KiemTra(c.PhanTramGiamGia is > 0 and <= 100, "% giảm phải lớn hơn 0 và tối đa 100");
+            QuyTac.KiemTra(daCo.Add(c.MaSp), $"Sản phẩm {c.MaSp} bị lặp trong file");
+        });
+    }
+
+    // ---------------------------------------------------------------- voucher: danh sach ma
+    private static readonly string[] CotVoucher = { "Mã voucher*", "% giảm*" };
+    public byte[] MauVoucher() => Mau("Voucher", CotVoucher, new object[] { "TET2027", 15 });
+
+    // maKm: chuong trinh dang sua (null neu tao moi) - ma da thuoc chinh chuong trinh nay khong tinh la trung
+    public KetQuaDocExcelDTO<CtKmVoucherDTO> DocVoucher(Stream file, string? maKm)
+    {
+        var km = new KhuyenMaiBLL();
+        var daCo = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return Doc(file, CotVoucher, d => new CtKmVoucherDTO
+        {
+            MaVoucher = d.Chuoi(0, batBuoc: true)!.Trim().ToUpper(), PhanTramGiamGia = d.So(1, batBuoc: true)!.Value
+        }, v =>
+        {
+            QuyTac.KiemTra(v.MaVoucher.Length <= 30 && v.MaVoucher.All(char.IsAsciiLetterOrDigit),
+                "Mã voucher chỉ gồm chữ không dấu và số, tối đa 30 ký tự");
+            QuyTac.KiemTra(v.PhanTramGiamGia is > 0 and <= 100, "% giảm phải lớn hơn 0 và tối đa 100");
+            QuyTac.KiemTra(daCo.Add(v.MaVoucher), $"Mã {v.MaVoucher} bị lặp trong file");
+            QuyTac.KiemTra(!km.TrungVoucher(v.MaVoucher, maKm), $"Mã {v.MaVoucher} đã thuộc chương trình khác");
+        });
+    }
+
     // ================================================================== NHAP VAO CSDL (sau khi nguoi dung xem truoc)
     // San pham: tat ca hoac khong (1 giao dich trong SanPhamBLL.ThemNhieu)
     public List<SanPhamDTO> NhapSanPham(List<SanPhamDTO> ds) => new SanPhamBLL().ThemNhieu(ds);
@@ -195,7 +291,9 @@ public class ExcelBLL
         return Luu(wb);
     }
 
-    private static KetQuaDocExcelDTO<T> Doc<T>(Stream file, string[] cotCan, Func<DongExcel, T> tao, Action<T>? kiemTra = null)
+    // tao tra ve null = bo qua dong do, khong tinh la loi (vd file cap nhat gia: dong de trong "Đơn giá mới")
+    private static KetQuaDocExcelDTO<T> Doc<T>(Stream file, string[] cotCan, Func<DongExcel, T?> tao, Action<T>? kiemTra = null)
+        where T : class
     {
         XLWorkbook wb;
         try { wb = new XLWorkbook(file); }
@@ -223,6 +321,7 @@ public class ExcelBLL
                 try
                 {
                     var x = tao(dong);
+                    if (x == null) { kq.TongSoDong--; continue; }
                     kiemTra?.Invoke(x);
                     kq.HopLe.Add(x);
                 }

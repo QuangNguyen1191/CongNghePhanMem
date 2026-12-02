@@ -9,8 +9,8 @@
      KH021, KH022: khach vang lai dat tren web (SDT 0987000021, 0987000022), khong co TK
    Quy uoc diem: 10.000d tren hoa don da thanh toan = 1 diem.
    Hang: < 3tr DONG, 3-8tr BAC, 8-15tr VANG, >= 15tr KIM_CUONG.
-   So luong: 195 SP, 22 KH, 6 NV, 6 phieu nhap, 70 don dat hang,
-             250 hoa don, 9 phieu doi tra
+   So luong: 195 SP, 22 KH, 6 NV, 7 phieu nhap, 75 don dat hang,
+             252 hoa don, 9 phieu doi tra. Moi KH deu co hoa don, moi NCC deu co phieu nhap, moi SP deu da ban
    ===================================================================== */
 USE QL_BanThoiTrang;
 GO
@@ -35,18 +35,18 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP002', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 12, 'DANG_BAN', '/images/uniqlo/E465760-000/00-1.jpg', 'M', N'Trắng'),
   ('SP003', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 10, 'DANG_BAN', '/images/uniqlo/E465760-000/00-1.jpg', 'L', N'Trắng'),
   ('SP004', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 7, 'DANG_BAN', '/images/uniqlo/E465760-000/00-1.jpg', 'XL', N'Trắng'),
-  ('SP005', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 15, 'DANG_BAN', '/images/uniqlo/E465760-000/09-1.jpg', 'S', N'Đen'),
-  ('SP006', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 10, 'DANG_BAN', '/images/uniqlo/E465760-000/09-1.jpg', 'M', N'Đen'),
+  ('SP005', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 14, 'DANG_BAN', '/images/uniqlo/E465760-000/09-1.jpg', 'S', N'Đen'),
+  ('SP006', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 9, 'DANG_BAN', '/images/uniqlo/E465760-000/09-1.jpg', 'M', N'Đen'),
   ('SP007', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 9, 'DANG_BAN', '/images/uniqlo/E465760-000/09-1.jpg', 'L', N'Đen'),
-  ('SP008', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 13, 'DANG_BAN', '/images/uniqlo/E465760-000/09-1.jpg', 'XL', N'Đen'),
-  ('SP009', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 11, 'DANG_BAN', '/images/uniqlo/E465760-000/37-1.jpg', 'S', N'Nâu'),
+  ('SP008', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 12, 'DANG_BAN', '/images/uniqlo/E465760-000/09-1.jpg', 'XL', N'Đen'),
+  ('SP009', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 10, 'DANG_BAN', '/images/uniqlo/E465760-000/37-1.jpg', 'S', N'Nâu'),
   ('SP010', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 11, 'DANG_BAN', '/images/uniqlo/E465760-000/37-1.jpg', 'M', N'Nâu'),
-  ('SP011', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 15, 'DANG_BAN', '/images/uniqlo/E465760-000/37-1.jpg', 'L', N'Nâu'),
-  ('SP012', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 13, 'NGUNG_BAN', '/images/uniqlo/E465760-000/37-1.jpg', 'XL', N'Nâu'),
+  ('SP011', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 14, 'DANG_BAN', '/images/uniqlo/E465760-000/37-1.jpg', 'L', N'Nâu'),
+  ('SP012', N'Áo Thun Mini', 'LSP01', N'96% Bông, 4% Elastan', N'Áo thun tay ngắn đơn giản, theo phong cách thập niên 90. Phom dáng ôm sát cùng các chi tiết tinh tế, phù hợp cho cả phong cách thường ngày hoặc tạo kiểu thanh lịch hơn. Áo thun ngắn, dáng ôm sát. Thiết kế linh hoạt với đường viền vải phù hợp ở viền cổ áo.', 293000.00, 17, 'NGUNG_BAN', '/images/uniqlo/E465760-000/37-1.jpg', 'XL', N'Nâu'),
   ('SP013', N'AIRism Cotton Áo Thun Cổ Tròn', 'LSP01', N'61% Bông, 33% Polyeste, 6% Elastan (AIRism Cotton)', N'Thêm tính năng khử mùi. Cảm giác mát lạnh tức thì khi chạm vào. Có công nghệ kiểm soát mùi.', 244000.00, 9, 'DANG_BAN', '/images/uniqlo/E482522-000/00-1.jpg', 'S', N'Trắng'),
   ('SP014', N'AIRism Cotton Áo Thun Cổ Tròn', 'LSP01', N'61% Bông, 33% Polyeste, 6% Elastan (AIRism Cotton)', N'Thêm tính năng khử mùi. Cảm giác mát lạnh tức thì khi chạm vào. Có công nghệ kiểm soát mùi.', 244000.00, 7, 'DANG_BAN', '/images/uniqlo/E482522-000/00-1.jpg', 'M', N'Trắng'),
   ('SP015', N'AIRism Cotton Áo Thun Cổ Tròn', 'LSP01', N'61% Bông, 33% Polyeste, 6% Elastan (AIRism Cotton)', N'Thêm tính năng khử mùi. Cảm giác mát lạnh tức thì khi chạm vào. Có công nghệ kiểm soát mùi.', 244000.00, 6, 'DANG_BAN', '/images/uniqlo/E482522-000/00-1.jpg', 'L', N'Trắng'),
-  ('SP016', N'AIRism Cotton Áo Thun Cổ Tròn', 'LSP01', N'61% Bông, 33% Polyeste, 6% Elastan (AIRism Cotton)', N'Thêm tính năng khử mùi. Cảm giác mát lạnh tức thì khi chạm vào. Có công nghệ kiểm soát mùi.', 244000.00, 11, 'DANG_BAN', '/images/uniqlo/E482522-000/00-1.jpg', 'XL', N'Trắng'),
+  ('SP016', N'AIRism Cotton Áo Thun Cổ Tròn', 'LSP01', N'61% Bông, 33% Polyeste, 6% Elastan (AIRism Cotton)', N'Thêm tính năng khử mùi. Cảm giác mát lạnh tức thì khi chạm vào. Có công nghệ kiểm soát mùi.', 244000.00, 16, 'DANG_BAN', '/images/uniqlo/E482522-000/00-1.jpg', 'XL', N'Trắng'),
   ('SP017', N'AIRism Cotton Áo Thun Cổ Tròn', 'LSP01', N'61% Bông, 33% Polyeste, 6% Elastan (AIRism Cotton)', N'Thêm tính năng khử mùi. Cảm giác mát lạnh tức thì khi chạm vào. Có công nghệ kiểm soát mùi.', 244000.00, 9, 'DANG_BAN', '/images/uniqlo/E482522-000/09-1.jpg', 'S', N'Đen'),
   ('SP018', N'AIRism Cotton Áo Thun Cổ Tròn', 'LSP01', N'61% Bông, 33% Polyeste, 6% Elastan (AIRism Cotton)', N'Thêm tính năng khử mùi. Cảm giác mát lạnh tức thì khi chạm vào. Có công nghệ kiểm soát mùi.', 244000.00, 8, 'DANG_BAN', '/images/uniqlo/E482522-000/09-1.jpg', 'M', N'Đen'),
   ('SP019', N'AIRism Cotton Áo Thun Cổ Tròn', 'LSP01', N'61% Bông, 33% Polyeste, 6% Elastan (AIRism Cotton)', N'Thêm tính năng khử mùi. Cảm giác mát lạnh tức thì khi chạm vào. Có công nghệ kiểm soát mùi.', 244000.00, 10, 'DANG_BAN', '/images/uniqlo/E482522-000/09-1.jpg', 'L', N'Đen'),
@@ -63,7 +63,7 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP030', N'Áo Thun Dáng Boxy Ngắn', 'LSP01', N'100% Bông', N'Phom dáng hộp và chiều dài ngắn tạo phong cách thời thượng. Chất liệu hoàn toàn bằng cotton với kết cấu mềm mại tự nhiên.', 293000.00, 7, 'DANG_BAN', '/images/uniqlo/E487962-000/09-1.jpg', 'L', N'Đen'),
   ('SP031', N'Áo Thun Dáng Boxy Ngắn', 'LSP01', N'100% Bông', N'Phom dáng hộp và chiều dài ngắn tạo phong cách thời thượng. Chất liệu hoàn toàn bằng cotton với kết cấu mềm mại tự nhiên.', 293000.00, 9, 'DANG_BAN', '/images/uniqlo/E487962-000/08-1.jpg', 'S', N'Xám Đậm'),
   ('SP032', N'Áo Thun Dáng Boxy Ngắn', 'LSP01', N'100% Bông', N'Phom dáng hộp và chiều dài ngắn tạo phong cách thời thượng. Chất liệu hoàn toàn bằng cotton với kết cấu mềm mại tự nhiên.', 293000.00, 4, 'DANG_BAN', '/images/uniqlo/E487962-000/08-1.jpg', 'M', N'Xám Đậm'),
-  ('SP033', N'Áo Thun Dáng Boxy Ngắn', 'LSP01', N'100% Bông', N'Phom dáng hộp và chiều dài ngắn tạo phong cách thời thượng. Chất liệu hoàn toàn bằng cotton với kết cấu mềm mại tự nhiên.', 293000.00, 13, 'DANG_BAN', '/images/uniqlo/E487962-000/08-1.jpg', 'L', N'Xám Đậm'),
+  ('SP033', N'Áo Thun Dáng Boxy Ngắn', 'LSP01', N'100% Bông', N'Phom dáng hộp và chiều dài ngắn tạo phong cách thời thượng. Chất liệu hoàn toàn bằng cotton với kết cấu mềm mại tự nhiên.', 293000.00, 12, 'DANG_BAN', '/images/uniqlo/E487962-000/08-1.jpg', 'L', N'Xám Đậm'),
   ('SP034', N'Áo Sơ Mi Vải Mềm Dễ Chăm Sóc', 'LSP02', N'57% Visco, 43% Polyeste (sợi tái chế)', N'Chống nhăn cả sau khi giặt, dễ bảo quản. *Giữ phom tốt sau khi giặt. Kiểu dáng rộng rãi với vai rủ và gấu áo suông thẳng, phù hợp để phối cùng quần ống rộng. Phù hợp để mặc ngoài. Mềm mại, mịn màng và dễ chịu.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E486614-000/09-1.jpg', 'S', N'Đen'),
   ('SP035', N'Áo Sơ Mi Vải Mềm Dễ Chăm Sóc', 'LSP02', N'57% Visco, 43% Polyeste (sợi tái chế)', N'Chống nhăn cả sau khi giặt, dễ bảo quản. *Giữ phom tốt sau khi giặt. Kiểu dáng rộng rãi với vai rủ và gấu áo suông thẳng, phù hợp để phối cùng quần ống rộng. Phù hợp để mặc ngoài. Mềm mại, mịn màng và dễ chịu.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E486614-000/09-1.jpg', 'M', N'Đen'),
   ('SP036', N'Áo Sơ Mi Vải Mềm Dễ Chăm Sóc', 'LSP02', N'57% Visco, 43% Polyeste (sợi tái chế)', N'Chống nhăn cả sau khi giặt, dễ bảo quản. *Giữ phom tốt sau khi giặt. Kiểu dáng rộng rãi với vai rủ và gấu áo suông thẳng, phù hợp để phối cùng quần ống rộng. Phù hợp để mặc ngoài. Mềm mại, mịn màng và dễ chịu.', 784000.00, 9, 'DANG_BAN', '/images/uniqlo/E486614-000/09-1.jpg', 'L', N'Đen'),
@@ -71,7 +71,7 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP038', N'Áo Sơ Mi Vải Mềm Dễ Chăm Sóc', 'LSP02', N'57% Visco, 43% Polyeste (sợi tái chế)', N'Chống nhăn cả sau khi giặt, dễ bảo quản. *Giữ phom tốt sau khi giặt. Kiểu dáng rộng rãi với vai rủ và gấu áo suông thẳng, phù hợp để phối cùng quần ống rộng. Phù hợp để mặc ngoài. Mềm mại, mịn màng và dễ chịu.', 784000.00, 6, 'DANG_BAN', '/images/uniqlo/E486614-000/57-1.jpg', 'S', N'Xanh Ô Liu'),
   ('SP039', N'Áo Sơ Mi Vải Mềm Dễ Chăm Sóc', 'LSP02', N'57% Visco, 43% Polyeste (sợi tái chế)', N'Chống nhăn cả sau khi giặt, dễ bảo quản. *Giữ phom tốt sau khi giặt. Kiểu dáng rộng rãi với vai rủ và gấu áo suông thẳng, phù hợp để phối cùng quần ống rộng. Phù hợp để mặc ngoài. Mềm mại, mịn màng và dễ chịu.', 784000.00, 7, 'DANG_BAN', '/images/uniqlo/E486614-000/57-1.jpg', 'M', N'Xanh Ô Liu'),
   ('SP040', N'Áo Sơ Mi Vải Mềm Dễ Chăm Sóc', 'LSP02', N'57% Visco, 43% Polyeste (sợi tái chế)', N'Chống nhăn cả sau khi giặt, dễ bảo quản. *Giữ phom tốt sau khi giặt. Kiểu dáng rộng rãi với vai rủ và gấu áo suông thẳng, phù hợp để phối cùng quần ống rộng. Phù hợp để mặc ngoài. Mềm mại, mịn màng và dễ chịu.', 784000.00, 9, 'DANG_BAN', '/images/uniqlo/E486614-000/57-1.jpg', 'L', N'Xanh Ô Liu'),
-  ('SP041', N'Áo Sơ Mi Vải Mềm Dễ Chăm Sóc', 'LSP02', N'57% Visco, 43% Polyeste (sợi tái chế)', N'Chống nhăn cả sau khi giặt, dễ bảo quản. *Giữ phom tốt sau khi giặt. Kiểu dáng rộng rãi với vai rủ và gấu áo suông thẳng, phù hợp để phối cùng quần ống rộng. Phù hợp để mặc ngoài. Mềm mại, mịn màng và dễ chịu.', 784000.00, 15, 'DANG_BAN', '/images/uniqlo/E486614-000/57-1.jpg', 'XL', N'Xanh Ô Liu'),
+  ('SP041', N'Áo Sơ Mi Vải Mềm Dễ Chăm Sóc', 'LSP02', N'57% Visco, 43% Polyeste (sợi tái chế)', N'Chống nhăn cả sau khi giặt, dễ bảo quản. *Giữ phom tốt sau khi giặt. Kiểu dáng rộng rãi với vai rủ và gấu áo suông thẳng, phù hợp để phối cùng quần ống rộng. Phù hợp để mặc ngoài. Mềm mại, mịn màng và dễ chịu.', 784000.00, 14, 'DANG_BAN', '/images/uniqlo/E486614-000/57-1.jpg', 'XL', N'Xanh Ô Liu'),
   ('SP042', N'Áo Sơ Mi Vải Linen Cao Cấp', 'LSP02', '100% Lanh', N'Chất liệu linen 100% từ sợi lanh châu Âu cao cấp. Mang lại cảm giác mát mẻ, mềm mại cùng độ bóng tự nhiên tinh tế. Đa dạng màu sắc tươi sáng, mang đến điểm nhấn thời trang cho trang phục.', 784000.00, 4, 'DANG_BAN', '/images/uniqlo/E475647-000/00-1.jpg', 'S', N'Trắng'),
   ('SP043', N'Áo Sơ Mi Vải Linen Cao Cấp', 'LSP02', '100% Lanh', N'Chất liệu linen 100% từ sợi lanh châu Âu cao cấp. Mang lại cảm giác mát mẻ, mềm mại cùng độ bóng tự nhiên tinh tế. Đa dạng màu sắc tươi sáng, mang đến điểm nhấn thời trang cho trang phục.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E475647-000/00-1.jpg', 'M', N'Trắng'),
   ('SP044', N'Áo Sơ Mi Vải Linen Cao Cấp', 'LSP02', '100% Lanh', N'Chất liệu linen 100% từ sợi lanh châu Âu cao cấp. Mang lại cảm giác mát mẻ, mềm mại cùng độ bóng tự nhiên tinh tế. Đa dạng màu sắc tươi sáng, mang đến điểm nhấn thời trang cho trang phục.', 784000.00, 11, 'DANG_BAN', '/images/uniqlo/E475647-000/00-1.jpg', 'L', N'Trắng'),
@@ -85,7 +85,7 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP051', N'Áo Sơ Mi Vải Linen Cao Cấp', 'LSP02', '100% Lanh', N'Chất liệu linen 100% từ sợi lanh châu Âu cao cấp. Mang lại cảm giác mát mẻ, mềm mại cùng độ bóng tự nhiên tinh tế. Đa dạng màu sắc tươi sáng, mang đến điểm nhấn thời trang cho trang phục.', 784000.00, 8, 'DANG_BAN', '/images/uniqlo/E475647-000/42-1.jpg', 'M', N'Vàng'),
   ('SP052', N'Áo Sơ Mi Vải Linen Cao Cấp', 'LSP02', '100% Lanh', N'Chất liệu linen 100% từ sợi lanh châu Âu cao cấp. Mang lại cảm giác mát mẻ, mềm mại cùng độ bóng tự nhiên tinh tế. Đa dạng màu sắc tươi sáng, mang đến điểm nhấn thời trang cho trang phục.', 784000.00, 10, 'DANG_BAN', '/images/uniqlo/E475647-000/42-1.jpg', 'L', N'Vàng'),
   ('SP053', N'Áo Sơ Mi Vải Linen Cao Cấp', 'LSP02', '100% Lanh', N'Chất liệu linen 100% từ sợi lanh châu Âu cao cấp. Mang lại cảm giác mát mẻ, mềm mại cùng độ bóng tự nhiên tinh tế. Đa dạng màu sắc tươi sáng, mang đến điểm nhấn thời trang cho trang phục.', 784000.00, 8, 'DANG_BAN', '/images/uniqlo/E475647-000/42-1.jpg', 'XL', N'Vàng'),
-  ('SP054', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 14, 'DANG_BAN', '/images/uniqlo/E478064-000/00-1.jpg', 'S', N'Trắng'),
+  ('SP054', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 13, 'DANG_BAN', '/images/uniqlo/E478064-000/00-1.jpg', 'S', N'Trắng'),
   ('SP055', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 18, 'DANG_BAN', '/images/uniqlo/E478064-000/00-1.jpg', 'M', N'Trắng'),
   ('SP056', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E478064-000/00-1.jpg', 'L', N'Trắng'),
   ('SP057', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 9, 'DANG_BAN', '/images/uniqlo/E478064-000/00-1.jpg', 'XL', N'Trắng'),
@@ -93,7 +93,7 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP059', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 9, 'DANG_BAN', '/images/uniqlo/E478064-000/64-1.jpg', 'M', N'Xanh Dương'),
   ('SP060', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 6, 'DANG_BAN', '/images/uniqlo/E478064-000/64-1.jpg', 'L', N'Xanh Dương'),
   ('SP061', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E478064-000/64-1.jpg', 'XL', N'Xanh Dương'),
-  ('SP062', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 15, 'DANG_BAN', '/images/uniqlo/E478064-000/69-1.jpg', 'S', 'Xanh Navy'),
+  ('SP062', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 14, 'DANG_BAN', '/images/uniqlo/E478064-000/69-1.jpg', 'S', 'Xanh Navy'),
   ('SP063', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E478064-000/69-1.jpg', 'M', 'Xanh Navy'),
   ('SP064', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E478064-000/69-1.jpg', 'L', 'Xanh Navy'),
   ('SP065', N'Áo Sơ Mi Co Giãn Không Cần Ủi Dáng Ôm', 'LSP02', N'51% Polyeste, 49% Bông', N'Dáng: Dáng ôm sát.', 784000.00, 10, 'DANG_BAN', '/images/uniqlo/E478064-000/69-1.jpg', 'XL', 'Xanh Navy'),
@@ -146,10 +146,10 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP111', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 5, 'DANG_BAN', '/images/uniqlo/E482281-000/07-1.jpg', 'M', N'Xám'),
   ('SP112', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 10, 'DANG_BAN', '/images/uniqlo/E482281-000/07-1.jpg', 'L', N'Xám'),
   ('SP113', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 7, 'DANG_BAN', '/images/uniqlo/E482281-000/07-1.jpg', 'XL', N'Xám'),
-  ('SP114', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 10, 'DANG_BAN', '/images/uniqlo/E482281-000/64-1.jpg', 'S', N'Xanh Dương'),
+  ('SP114', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 9, 'DANG_BAN', '/images/uniqlo/E482281-000/64-1.jpg', 'S', N'Xanh Dương'),
   ('SP115', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 11, 'DANG_BAN', '/images/uniqlo/E482281-000/64-1.jpg', 'M', N'Xanh Dương'),
   ('SP116', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 8, 'DANG_BAN', '/images/uniqlo/E482281-000/64-1.jpg', 'L', N'Xanh Dương'),
-  ('SP117', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 10, 'DANG_BAN', '/images/uniqlo/E482281-000/64-1.jpg', 'XL', N'Xanh Dương'),
+  ('SP117', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 9, 'DANG_BAN', '/images/uniqlo/E482281-000/64-1.jpg', 'XL', N'Xanh Dương'),
   ('SP118', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 5, 'DANG_BAN', '/images/uniqlo/E482281-000/69-1.jpg', 'S', 'Xanh Navy'),
   ('SP119', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 10, 'DANG_BAN', '/images/uniqlo/E482281-000/69-1.jpg', 'M', 'Xanh Navy'),
   ('SP120', N'Quần Jeans EZY Dáng Rộng Ống Suông', 'LSP04', N'74% Bông, 24% Polyeste, 2% Elastan', N'Phom dáng suông rộng, tạo vẻ ngoài thanh lịch. Lớp lót lông mềm mại, tạo cảm giác thoải mái như quần nỉ. Phom dáng bên ngoài kiểu denim chính hiệu, được làm từ chất vải ôm vừa vặn lấy cơ thể, giúp dễ cử động.', 980000.00, 5, 'DANG_BAN', '/images/uniqlo/E482281-000/69-1.jpg', 'L', 'Xanh Navy'),
@@ -172,8 +172,8 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP137', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 13, 'DANG_BAN', '/images/uniqlo/E487209-000/29-1.jpg', '85cm', N'Cam Đậm'),
   ('SP138', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 12, 'DANG_BAN', '/images/uniqlo/E487209-000/57-1.jpg', '73cm', N'Xanh Ô Liu'),
   ('SP139', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 7, 'DANG_BAN', '/images/uniqlo/E487209-000/57-1.jpg', '76cm', N'Xanh Ô Liu'),
-  ('SP140', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 14, 'DANG_BAN', '/images/uniqlo/E487209-000/57-1.jpg', '79cm', N'Xanh Ô Liu'),
-  ('SP141', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 14, 'DANG_BAN', '/images/uniqlo/E487209-000/57-1.jpg', '85cm', N'Xanh Ô Liu'),
+  ('SP140', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 13, 'DANG_BAN', '/images/uniqlo/E487209-000/57-1.jpg', '79cm', N'Xanh Ô Liu'),
+  ('SP141', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 13, 'DANG_BAN', '/images/uniqlo/E487209-000/57-1.jpg', '85cm', N'Xanh Ô Liu'),
   ('SP142', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 10, 'DANG_BAN', '/images/uniqlo/E487209-000/69-1.jpg', '73cm', 'Xanh Navy'),
   ('SP143', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 9, 'DANG_BAN', '/images/uniqlo/E487209-000/69-1.jpg', '76cm', 'Xanh Navy'),
   ('SP144', N'Quần Chino Dáng ôm', 'LSP05', N'59% Bông, 38% Polyeste, 3% Elastan', N'Dáng: Dáng ôm; Phom dáng: Ống ôm dần.', 980000.00, 8, 'DANG_BAN', '/images/uniqlo/E487209-000/69-1.jpg', '79cm', 'Xanh Navy'),
@@ -182,7 +182,7 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP147', N'Quần Smart Pants Dài Đến Mắt Cá | Cotton', 'LSP05', N'91% Bông, 9% Elastan', N'Kiểu dáng thanh thoát, tinh tế. Cạp chun co giãn thoải mái, đẹp hơn khi sơ vin. Chất vải co giãn hai chiều giúp cử động thoải mái.', 784000.00, 10, 'DANG_BAN', '/images/uniqlo/E479360-000/58-1.jpg', 'M', N'Xanh Lá Đậm'),
   ('SP148', N'Quần Smart Pants Dài Đến Mắt Cá | Cotton', 'LSP05', N'91% Bông, 9% Elastan', N'Kiểu dáng thanh thoát, tinh tế. Cạp chun co giãn thoải mái, đẹp hơn khi sơ vin. Chất vải co giãn hai chiều giúp cử động thoải mái.', 784000.00, 10, 'DANG_BAN', '/images/uniqlo/E479360-000/58-1.jpg', 'L', N'Xanh Lá Đậm'),
   ('SP149', N'Quần Smart Pants Dài Đến Mắt Cá | Cotton', 'LSP05', N'91% Bông, 9% Elastan', N'Kiểu dáng thanh thoát, tinh tế. Cạp chun co giãn thoải mái, đẹp hơn khi sơ vin. Chất vải co giãn hai chiều giúp cử động thoải mái.', 784000.00, 10, 'DANG_BAN', '/images/uniqlo/E479360-000/58-1.jpg', 'XL', N'Xanh Lá Đậm'),
-  ('SP150', N'Quần Smart Pants Dài Đến Mắt Cá | Cotton', 'LSP05', N'91% Bông, 9% Elastan', N'Kiểu dáng thanh thoát, tinh tế. Cạp chun co giãn thoải mái, đẹp hơn khi sơ vin. Chất vải co giãn hai chiều giúp cử động thoải mái.', 784000.00, 14, 'DANG_BAN', '/images/uniqlo/E479360-000/32-1.jpg', 'S', 'Be');
+  ('SP150', N'Quần Smart Pants Dài Đến Mắt Cá | Cotton', 'LSP05', N'91% Bông, 9% Elastan', N'Kiểu dáng thanh thoát, tinh tế. Cạp chun co giãn thoải mái, đẹp hơn khi sơ vin. Chất vải co giãn hai chiều giúp cử động thoải mái.', 784000.00, 13, 'DANG_BAN', '/images/uniqlo/E479360-000/32-1.jpg', 'S', 'Be');
 INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_luong, trang_thai, hinh_anh, kich_co, mau_sac) VALUES
   ('SP151', N'Quần Smart Pants Dài Đến Mắt Cá | Cotton', 'LSP05', N'91% Bông, 9% Elastan', N'Kiểu dáng thanh thoát, tinh tế. Cạp chun co giãn thoải mái, đẹp hơn khi sơ vin. Chất vải co giãn hai chiều giúp cử động thoải mái.', 784000.00, 9, 'DANG_BAN', '/images/uniqlo/E479360-000/32-1.jpg', 'M', 'Be'),
   ('SP152', N'Quần Smart Pants Dài Đến Mắt Cá | Cotton', 'LSP05', N'91% Bông, 9% Elastan', N'Kiểu dáng thanh thoát, tinh tế. Cạp chun co giãn thoải mái, đẹp hơn khi sơ vin. Chất vải co giãn hai chiều giúp cử động thoải mái.', 784000.00, 7, 'DANG_BAN', '/images/uniqlo/E479360-000/32-1.jpg', 'L', 'Be'),
@@ -193,7 +193,7 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP157', N'Quần Smart Pants Dài Đến Mắt Cá | Cotton', 'LSP05', N'91% Bông, 9% Elastan', N'Kiểu dáng thanh thoát, tinh tế. Cạp chun co giãn thoải mái, đẹp hơn khi sơ vin. Chất vải co giãn hai chiều giúp cử động thoải mái.', 784000.00, 11, 'DANG_BAN', '/images/uniqlo/E479360-000/69-1.jpg', 'XL', 'Xanh Navy'),
   ('SP158', N'Quần Smart Pants', 'LSP05', '64% Polyeste, 28% Visco, 8% Elastan', N'Quần dáng ôm vừa vặn với thiết kế suông thẳng từ dưới đầu gối và chiều dài đến mắt cá chân, mang lại vẻ ngoài thanh lịch. Các nếp gấp ở giữa hai bên tạo nên vẻ ngoài chỉn chu từ mọi góc độ. Vải co giãn hai chiều, giúp cử động thoải mái.', 784000.00, 8, 'DANG_BAN', '/images/uniqlo/E487958-000/05-1.jpg', 'S', N'Xám'),
   ('SP159', N'Quần Smart Pants', 'LSP05', '64% Polyeste, 28% Visco, 8% Elastan', N'Quần dáng ôm vừa vặn với thiết kế suông thẳng từ dưới đầu gối và chiều dài đến mắt cá chân, mang lại vẻ ngoài thanh lịch. Các nếp gấp ở giữa hai bên tạo nên vẻ ngoài chỉn chu từ mọi góc độ. Vải co giãn hai chiều, giúp cử động thoải mái.', 784000.00, 11, 'DANG_BAN', '/images/uniqlo/E487958-000/05-1.jpg', 'M', N'Xám'),
-  ('SP160', N'Quần Smart Pants', 'LSP05', '64% Polyeste, 28% Visco, 8% Elastan', N'Quần dáng ôm vừa vặn với thiết kế suông thẳng từ dưới đầu gối và chiều dài đến mắt cá chân, mang lại vẻ ngoài thanh lịch. Các nếp gấp ở giữa hai bên tạo nên vẻ ngoài chỉn chu từ mọi góc độ. Vải co giãn hai chiều, giúp cử động thoải mái.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E487958-000/05-1.jpg', 'L', N'Xám'),
+  ('SP160', N'Quần Smart Pants', 'LSP05', '64% Polyeste, 28% Visco, 8% Elastan', N'Quần dáng ôm vừa vặn với thiết kế suông thẳng từ dưới đầu gối và chiều dài đến mắt cá chân, mang lại vẻ ngoài thanh lịch. Các nếp gấp ở giữa hai bên tạo nên vẻ ngoài chỉn chu từ mọi góc độ. Vải co giãn hai chiều, giúp cử động thoải mái.', 784000.00, 11, 'DANG_BAN', '/images/uniqlo/E487958-000/05-1.jpg', 'L', N'Xám'),
   ('SP161', N'Quần Smart Pants', 'LSP05', '64% Polyeste, 28% Visco, 8% Elastan', N'Quần dáng ôm vừa vặn với thiết kế suông thẳng từ dưới đầu gối và chiều dài đến mắt cá chân, mang lại vẻ ngoài thanh lịch. Các nếp gấp ở giữa hai bên tạo nên vẻ ngoài chỉn chu từ mọi góc độ. Vải co giãn hai chiều, giúp cử động thoải mái.', 784000.00, 9, 'DANG_BAN', '/images/uniqlo/E487958-000/05-1.jpg', 'XL', N'Xám'),
   ('SP162', N'Quần Smart Pants', 'LSP05', '64% Polyeste, 28% Visco, 8% Elastan', N'Quần dáng ôm vừa vặn với thiết kế suông thẳng từ dưới đầu gối và chiều dài đến mắt cá chân, mang lại vẻ ngoài thanh lịch. Các nếp gấp ở giữa hai bên tạo nên vẻ ngoài chỉn chu từ mọi góc độ. Vải co giãn hai chiều, giúp cử động thoải mái.', 784000.00, 6, 'DANG_BAN', '/images/uniqlo/E487958-000/09-1.jpg', 'S', N'Đen'),
   ('SP163', N'Quần Smart Pants', 'LSP05', '64% Polyeste, 28% Visco, 8% Elastan', N'Quần dáng ôm vừa vặn với thiết kế suông thẳng từ dưới đầu gối và chiều dài đến mắt cá chân, mang lại vẻ ngoài thanh lịch. Các nếp gấp ở giữa hai bên tạo nên vẻ ngoài chỉn chu từ mọi góc độ. Vải co giãn hai chiều, giúp cử động thoải mái.', 784000.00, 7, 'DANG_BAN', '/images/uniqlo/E487958-000/09-1.jpg', 'M', N'Đen'),
@@ -221,7 +221,7 @@ INSERT INTO SAN_PHAM (ma_sp, ten_sp, ma_loai_sp, chat_lieu, mo_ta, don_gia, so_l
   ('SP185', N'Chân Váy Xếp Ly Vải Nylon', 'LSP06', N'100% Nylon, lót Polyeste', N'Chân váy dài phong cách thường ngày, ôm gọn phần eo và có độ xòe vừa phải. Dây rút bên trong, có thể điều chỉnh vòng eo. Có túi hai bên.', 784000.00, 10, 'DANG_BAN', '/images/uniqlo/E487995-000/09-1.jpg', 'L', N'Đen'),
   ('SP186', N'Chân Váy Xếp Ly Vải Nylon', 'LSP06', N'100% Nylon, lót Polyeste', N'Chân váy dài phong cách thường ngày, ôm gọn phần eo và có độ xòe vừa phải. Dây rút bên trong, có thể điều chỉnh vòng eo. Có túi hai bên.', 784000.00, 10, 'DANG_BAN', '/images/uniqlo/E487995-000/56-1.jpg', 'XS', N'Xanh Ô Liu'),
   ('SP187', N'Chân Váy Xếp Ly Vải Nylon', 'LSP06', N'100% Nylon, lót Polyeste', N'Chân váy dài phong cách thường ngày, ôm gọn phần eo và có độ xòe vừa phải. Dây rút bên trong, có thể điều chỉnh vòng eo. Có túi hai bên.', 784000.00, 6, 'DANG_BAN', '/images/uniqlo/E487995-000/56-1.jpg', 'S', N'Xanh Ô Liu'),
-  ('SP188', N'Chân Váy Xếp Ly Vải Nylon', 'LSP06', N'100% Nylon, lót Polyeste', N'Chân váy dài phong cách thường ngày, ôm gọn phần eo và có độ xòe vừa phải. Dây rút bên trong, có thể điều chỉnh vòng eo. Có túi hai bên.', 784000.00, 13, 'DANG_BAN', '/images/uniqlo/E487995-000/56-1.jpg', 'M', N'Xanh Ô Liu'),
+  ('SP188', N'Chân Váy Xếp Ly Vải Nylon', 'LSP06', N'100% Nylon, lót Polyeste', N'Chân váy dài phong cách thường ngày, ôm gọn phần eo và có độ xòe vừa phải. Dây rút bên trong, có thể điều chỉnh vòng eo. Có túi hai bên.', 784000.00, 12, 'DANG_BAN', '/images/uniqlo/E487995-000/56-1.jpg', 'M', N'Xanh Ô Liu'),
   ('SP189', N'Chân Váy Xếp Ly Vải Nylon', 'LSP06', N'100% Nylon, lót Polyeste', N'Chân váy dài phong cách thường ngày, ôm gọn phần eo và có độ xòe vừa phải. Dây rút bên trong, có thể điều chỉnh vòng eo. Có túi hai bên.', 784000.00, 9, 'DANG_BAN', '/images/uniqlo/E487995-000/56-1.jpg', 'L', N'Xanh Ô Liu'),
   ('SP190', N'Đầm Kiểu Sơ Mi', 'LSP06', '100% Polyeste', N'Chất liệu mềm mại với độ rũ tự nhiên. Thiết kế cổ áo và tay áo hai lớp tạo điểm nhấn trẻ trung, cùng túi tiện dụng.', 980000.00, 10, 'DANG_BAN', '/images/uniqlo/E487635-000/09-1.jpg', 'S', N'Đen'),
   ('SP191', N'Đầm Kiểu Sơ Mi', 'LSP06', '100% Polyeste', N'Chất liệu mềm mại với độ rũ tự nhiên. Thiết kế cổ áo và tay áo hai lớp tạo điểm nhấn trẻ trung, cùng túi tiện dụng.', 980000.00, 7, 'DANG_BAN', '/images/uniqlo/E487635-000/09-1.jpg', 'M', N'Đen'),
@@ -281,8 +281,8 @@ INSERT INTO KHACH_HANG (ma_kh, ma_tk, ho_ten, sdt, email, ngay_sinh, hang_thanh_
   ('KH014', 'TK114', N'Trần Ngọc Sơn', '0912102947', 'khach14@gmail.com', '1998-02-13', 'BAC', 592, N'101 Kim Mã, Ba Đình, Hà Nội', N'Hà Nội'),
   ('KH015', 'TK115', N'Lê Quốc Tâm', '0912110866', 'khach15@gmail.com', '1999-03-16', 'BAC', 698, N'108 Ngô Quyền, Sơn Trà, Đà Nẵng', N'Đà Nẵng'),
   ('KH016', NULL, N'Phạm Thanh Trang', '0912118785', NULL, '2000-04-19', 'DONG', 251, N'115 Ngô Quyền, Sơn Trà, Đà Nẵng', N'Đà Nẵng'),
-  ('KH017', NULL, N'Hoàng Gia Tú', '0912126704', NULL, '2001-05-22', 'DONG', 0, N'122 Nguyễn Văn Linh, Hải Châu, Đà Nẵng', N'Đà Nẵng'),
-  ('KH018', NULL, N'Huỳnh Bảo Uyên', '0912134623', NULL, '2002-06-25', 'DONG', 0, N'129 30 Tháng 4, Ninh Kiều, Cần Thơ', N'Cần Thơ'),
+  ('KH017', NULL, N'Hoàng Gia Tú', '0912126704', NULL, '2001-05-22', 'BAC', 353, N'122 Nguyễn Văn Linh, Hải Châu, Đà Nẵng', N'Đà Nẵng'),
+  ('KH018', NULL, N'Huỳnh Bảo Uyên', '0912134623', NULL, '2002-06-25', 'BAC', 660, N'129 30 Tháng 4, Ninh Kiều, Cần Thơ', N'Cần Thơ'),
   ('KH019', NULL, N'Phan Hữu Vy', '0912142542', NULL, '1985-07-01', 'BAC', 321, N'136 30 Tháng 4, Ninh Kiều, Cần Thơ', N'Cần Thơ'),
   ('KH020', NULL, N'Vũ Thu Yến', '0912150461', NULL, '1986-08-04', 'VANG', 984, N'143 Lạch Tray, Ngô Quyền, Hải Phòng', N'Hải Phòng');
 
@@ -679,7 +679,7 @@ INSERT INTO CHI_TIET_DON_DAT_HANG (ma_don, ma_sp, so_luong, don_gia, thanh_tien)
   ('DH00074', 'SP025', 2, 293000.00, 586000.00),
   ('DH00075', 'SP066', 2, 979965.00, 1959930.00);
 
--- HOA_DON: 250 dong
+-- HOA_DON: 252 dong
 INSERT INTO HOA_DON (ma_hoa_don, ma_don, ma_kh, ma_nv, ngay_lap, trang_thai, ma_km, tien_giam, phuong_thuc_tt, tong_tien) VALUES
   ('HD00001', NULL, 'KH004', 'NV003', '2024-01-04', 'DA_THANH_TOAN', NULL, 0.00, 'TIEN_MAT', 588000.00),
   ('HD00002', NULL, 'KH005', 'NV003', '2024-01-07', 'DA_THANH_TOAN', 'KM02', 176300.00, 'TIEN_MAT', 3349700.00),
@@ -934,9 +934,12 @@ INSERT INTO HOA_DON (ma_hoa_don, ma_don, ma_kh, ma_nv, ngay_lap, trang_thai, ma_
   ('HD00247', NULL, 'KH013', 'NV003', '2026-10-27', 'DA_THANH_TOAN', 'KM02', 68600.00, 'CHUYEN_KHOAN', 1303400.00),
   ('HD00248', 'DH00071', 'KH021', 'NV006', '2026-09-13', 'DA_THANH_TOAN', 'KM02', 78400.00, 'COD', 1489600.00),
   ('HD00249', 'DH00073', 'KH022', 'NV006', '2026-08-03', 'DA_HUY', 'KM02', 63750.00, 'COD', 1211250.00),
-  ('HD00250', 'DH00074', 'KH022', 'NV006', '2026-09-21', 'DA_HUY', 'KM02', 78300.00, 'COD', 1487700.00);
+  ('HD00250', 'DH00074', 'KH022', 'NV006', '2026-09-21', 'DA_HUY', 'KM02', 78300.00, 'COD', 1487700.00),
+  -- khach tai quay KH017, KH018: moi khach deu co hoa don (CSDL khong lung); ban luon cac SP chua tung ban
+  ('HD00251', NULL, 'KH017', 'NV003', '2024-08-10', 'DA_THANH_TOAN', 'KM02', 185900.00, 'TIEN_MAT', 3532100.00),
+  ('HD00252', NULL, 'KH018', 'NV004', '2026-04-18', 'DA_THANH_TOAN', 'KM02', 347850.00, 'CHUYEN_KHOAN', 6609150.00);
 
--- CHI_TIET_HOA_DON: 498 dong
+-- CHI_TIET_HOA_DON: 515 dong
 INSERT INTO CHI_TIET_HOA_DON (ma_hoa_don, ma_sp, so_luong, don_gia_ban, thanh_tien) VALUES
   ('HD00001', 'SP078', 1, 588000.00, 588000.00),
   ('HD00002', 'SP099', 1, 980000.00, 980000.00),
@@ -1444,7 +1447,24 @@ INSERT INTO CHI_TIET_HOA_DON (ma_hoa_don, ma_sp, so_luong, don_gia_ban, thanh_ti
   ('HD00248', 'SP170', 1, 784000.00, 784000.00),
   ('HD00249', 'SP066', 1, 1275000.00, 1275000.00),
   ('HD00250', 'SP098', 1, 980000.00, 980000.00),
-  ('HD00250', 'SP025', 2, 293000.00, 586000.00);
+  ('HD00250', 'SP025', 2, 293000.00, 586000.00),
+  ('HD00251', 'SP012', 1, 293000.00, 293000.00),
+  ('HD00251', 'SP114', 1, 980000.00, 980000.00),
+  ('HD00251', 'SP140', 1, 980000.00, 980000.00),
+  ('HD00251', 'SP005', 1, 293000.00, 293000.00),
+  ('HD00251', 'SP006', 1, 293000.00, 293000.00),
+  ('HD00251', 'SP008', 1, 293000.00, 293000.00),
+  ('HD00251', 'SP009', 1, 293000.00, 293000.00),
+  ('HD00251', 'SP011', 1, 293000.00, 293000.00),
+  ('HD00252', 'SP117', 1, 980000.00, 980000.00),
+  ('HD00252', 'SP141', 1, 980000.00, 980000.00),
+  ('HD00252', 'SP150', 1, 784000.00, 784000.00),
+  ('HD00252', 'SP160', 1, 784000.00, 784000.00),
+  ('HD00252', 'SP033', 1, 293000.00, 293000.00),
+  ('HD00252', 'SP041', 1, 784000.00, 784000.00),
+  ('HD00252', 'SP054', 1, 784000.00, 784000.00),
+  ('HD00252', 'SP062', 1, 784000.00, 784000.00),
+  ('HD00252', 'SP188', 1, 784000.00, 784000.00);
 
 -- DOI_TRA_HANG: 9 dong
 INSERT INTO DOI_TRA_HANG (ma_doi_tra, ma_hoa_don, ma_nv, loai, ly_do, ngay_doi_tra, trang_thai, tien_hoan, ngay_hoan) VALUES
@@ -1470,16 +1490,17 @@ INSERT INTO CHI_TIET_DOI_TRA (ma_doi_tra, ma_sp, so_luong, ma_sp_doi) VALUES
   ('DT00008', 'SP004', 1, NULL),
   ('DT00009', 'SP037', 1, NULL);
 
--- PHIEU_NHAP: 6 dong
+-- PHIEU_NHAP: 7 dong
 INSERT INTO PHIEU_NHAP (ma_phieu_nhap, ma_ncc, ma_nv, ngay_nhap, tong_tien) VALUES
   ('PN00001', 'NCC01', 'NV005', '2024-01-02', 319194000.00),
   ('PN00002', 'NCC02', 'NV005', '2024-01-02', 318824000.00),
   ('PN00003', 'NCC03', 'NV005', '2024-01-02', 312516000.00),
   ('PN00004', 'NCC03', 'NV005', '2024-11-01', 1160000.00),
   ('PN00005', 'NCC01', 'NV005', '2026-02-01', 5868000.00),
-  ('PN00006', 'NCC02', 'NV005', '2026-08-01', 13996000.00);
+  ('PN00006', 'NCC02', 'NV005', '2026-08-01', 13996000.00),
+  ('PN00007', 'NCC04', 'NV005', '2024-06-15', 1300000.00);   -- NCC04 tung giao hang truoc khi ngung hop tac
 
--- CHI_TIET_PHIEU_NHAP: 199 dong
+-- CHI_TIET_PHIEU_NHAP: 201 dong
 INSERT INTO CHI_TIET_PHIEU_NHAP (ma_phieu_nhap, ma_sp, so_luong, don_gia_nhap, thanh_tien) VALUES
   ('PN00001', 'SP001', 12, 147000.00, 1764000.00),
   ('PN00001', 'SP004', 10, 145000.00, 1450000.00),
@@ -1682,7 +1703,9 @@ INSERT INTO CHI_TIET_PHIEU_NHAP (ma_phieu_nhap, ma_sp, so_luong, don_gia_nhap, t
   ('PN00004', 'SP016', 10, 116000.00, 1160000.00),
   ('PN00005', 'SP145', 12, 489000.00, 5868000.00),
   ('PN00006', 'SP055', 16, 366000.00, 5856000.00),
-  ('PN00006', 'SP156', 20, 407000.00, 8140000.00);
+  ('PN00006', 'SP156', 20, 407000.00, 8140000.00),
+  ('PN00007', 'SP012', 5, 144000.00, 720000.00),
+  ('PN00007', 'SP016', 5, 116000.00, 580000.00);
 
 COMMIT TRANSACTION;
 PRINT N'Da nap du lieu mau.';

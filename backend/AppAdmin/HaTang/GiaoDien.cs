@@ -25,11 +25,16 @@ public static class GiaoDien
     public static readonly Color DongChon = Color.FromArgb(0xFF, 0xE3, 0xE6);
     public static readonly Color DongXen = Color.FromArgb(0xFA, 0xFA, 0xFA);
 
-    // Bang mau cho bieu do (moi chuoi so lieu 1 mau, luon kem chu trong chu thich)
+    // Mau cot bieu do: xanh la + vang (thay den + xam cu cho de phan biet), do cho loi nhuan
+    public static readonly Color CotXanhLa = Color.FromArgb(0x2E, 0x9E, 0x4F);
+    public static readonly Color CotVang = Color.FromArgb(0xF2, 0xB7, 0x05);
+
+    // Bang mau cho bieu do (moi chuoi so lieu 1 mau, luon kem chu trong chu thich).
+    // 4 mau dau (Q1..Q4) khac han nhau ve sac do: xanh la, vang, do, xanh duong.
     public static readonly Color[] BangMau =
     {
-        Color.FromArgb(0x1B, 0x1B, 0x1B), Do, Color.FromArgb(0x8C, 0x8C, 0x8C), Color.FromArgb(0xE0, 0x9B, 0x00),
-        XanhDuong, XanhLa, Color.FromArgb(0x7C, 0x3A, 0xED), Color.FromArgb(0x0E, 0x94, 0x9B)
+        CotXanhLa, CotVang, Do, XanhDuong, Color.FromArgb(0x7C, 0x3A, 0xED), Color.FromArgb(0x0E, 0x94, 0x9B),
+        Color.FromArgb(0xE8, 0x6A, 0x10), Color.FromArgb(0x8B, 0x5E, 0x34)
     };
 
     public const string TenFont = "Segoe UI";

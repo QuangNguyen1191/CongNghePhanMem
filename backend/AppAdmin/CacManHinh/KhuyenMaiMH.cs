@@ -74,12 +74,12 @@ public sealed class KhuyenMaiMH : ManHinh
 
         // ---- tab 1: theo san pham
         ThemTab(new Tab<DongSp>("Theo sản phẩm", new[] { "SAN_PHAM" }, "Sản phẩm được giảm", TachSanPham), coHinhThuc: false, t => t.Ct
-            .Them("Mã SP", d => d.MaSp, 62).Them("Sản phẩm", d => d.TenSp, 150, fill: true).Them("Màu", d => d.Mau, 70).Them("Size", d => d.Size, 45)
-            .Tien("Giá gốc", d => d.GiaGoc, 82).Them("% giảm", d => d.PhanTram, 60, "0.##", canPhai: true).Tien("Giá sau giảm", d => d.GiaSauGiam, 95));
+            .Them("Mã SP", d => d.MaSp, 62).Tien("Giá gốc", d => d.GiaGoc, 82).Them("% giảm", d => d.PhanTram, 60, "0.##", canPhai: true)
+            .Tien("Giá sau giảm", d => d.GiaSauGiam, 95).Them("Sản phẩm", d => d.TenSp, 150, fill: true).Them("Màu", d => d.Mau, 70).Them("Size", d => d.Size, 45));
         // ---- tab 2: theo hoa don (kem thanh vien moi)
         ThemTab(new Tab<DongMuc>("Theo hóa đơn", new[] { "HOA_DON", "THANH_VIEN_MOI" }, "Các mức giảm trên tổng hóa đơn", TachHoaDon), coHinhThuc: true, t => t.Ct
-            .Them("Áp dụng", d => d.ApDung, 120).Them("Điều kiện", d => d.DieuKien, 200, fill: true)
-            .Them("% giảm", d => d.PhanTram, 70, "0.##", canPhai: true).Tien("Giảm tối đa", d => d.ToiDa, 110));
+            .Them("% giảm", d => d.PhanTram, 70, "0.##", canPhai: true).Tien("Giảm tối đa", d => d.ToiDa, 110)
+            .Them("Áp dụng", d => d.ApDung, 120).Them("Điều kiện", d => d.DieuKien, 200, fill: true));
         // ---- tab 3: voucher
         ThemTab(new Tab<DongVoucher>("Voucher", new[] { "VOUCHER" }, "Các mã voucher", km => km.Vouchers
                 .Select(v => new DongVoucher(v.MaVoucher, v.PhanTramGiamGia, km.TenKm))), coHinhThuc: false, t => t.Ct

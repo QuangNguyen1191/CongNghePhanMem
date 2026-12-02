@@ -66,3 +66,15 @@ public class LoiDongExcelDTO
     public int Dong { get; set; }               // so dong trong file Excel (dong tieu de la 1)
     public string ThongBao { get; set; } = "";
 }
+
+// 1 dong cua file "cap nhat gia ban hang loat": gia cu lay tu CSDL de xem truoc chenh lech
+public class CapNhatGiaDTO
+{
+    public string MaSp { get; set; } = "";
+    public string TenSp { get; set; } = "";
+    public string? MauSac { get; set; }
+    public string? KichCo { get; set; }
+    public decimal GiaCu { get; set; }
+    public decimal GiaMoi { get; set; }
+    public decimal ChenhLech => GiaMoi - GiaCu;
+}

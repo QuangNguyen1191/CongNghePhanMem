@@ -80,6 +80,10 @@ public class SanPhamDAL
     public int DoiTrangThai(string ma, string trangThai) =>
         DbHelper.Execute("UPDATE SAN_PHAM SET trang_thai = @trangThai WHERE ma_sp = @ma", new { ma, trangThai });
 
+    // Cap nhat gia ban hang loat (doc tu Excel): chi doi don_gia
+    public int CapNhatGia(string ma, decimal donGia, IDbTransaction tx) =>
+        DbHelper.Execute("UPDATE SAN_PHAM SET don_gia = @donGia WHERE ma_sp = @ma", new { ma, donGia }, tx);
+
     // Cong / tru ton kho. Tra ve false neu tru qua so ton (khong cho am).
     public bool CapNhatTon(string ma, int thayDoi, IDbTransaction tx) =>
         DbHelper.Execute(@"UPDATE SAN_PHAM SET so_luong = so_luong + @thayDoi

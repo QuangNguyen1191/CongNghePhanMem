@@ -155,10 +155,11 @@ public sealed class FormLapPhieuNhap : FormChungTu
         Tren.Controls.Add(hang);
         Tren.Controls.Add(hang2);
 
-        _bang = BangDong(_dong, ("MaSp", "Mã SP", 75, false, null), ("TenSp", "Tên sản phẩm", 0, false, null),
-            ("MauSac", "Màu", 90, false, null), ("KichCo", "Size", 50, false, null), ("TonHienTai", "Tồn hiện tại", 90, false, "N0"),
-            ("SoLuong", "Số lượng nhập", 105, true, "N0"), ("TonSauNhap", "Tồn sau nhập", 95, false, "N0"),
-            ("DonGiaNhap", "Đơn giá nhập", 115, true, "N0"), ("ThanhTien", "Thành tiền", 120, false, "N0"));
+        _bang = BangDong(_dong, ("MaSp", "Mã SP", 75, false, null),
+            ("DonGiaNhap", "Đơn giá nhập", 115, true, "N0"), ("ThanhTien", "Thành tiền", 120, false, "N0"),
+            ("SoLuong", "Số lượng nhập", 105, true, "N0"), ("TonHienTai", "Tồn hiện tại", 90, false, "N0"),
+            ("TonSauNhap", "Tồn sau nhập", 95, false, "N0"), ("TenSp", "Tên sản phẩm", 0, false, null),
+            ("MauSac", "Màu", 90, false, null), ("KichCo", "Size", 50, false, null));
         _bang.CellValueChanged += (_, _) => TinhTong();
         _bang.UserDeletedRow += (_, _) => TinhTong();
         // Cap nhat ngay trong luc go (real time): doc so dang go o o Số lượng / Đơn giá, tinh lai ton sau nhap + tong
@@ -239,9 +240,12 @@ public sealed class FormLapPhieuNhap : FormChungTu
                 return new ExcelBLL().DocChiTietPhieuNhap(s);
             }, out var kq)) return;
         using var xem = new FormXemTruocExcel<ChiTietPhieuNhapDTO>("Xem trước chi tiết phiếu nhập từ Excel", kq, l => l
-            .Them("Mã SP", c => c.MaSp, 80).Them("Tên sản phẩm", c => c.TenSp, 250, fill: true).Them("Màu", c => c.MauSac, 90)
-            .Them("Size", c => c.KichCo, 60).So("Số lượng", c => c.SoLuong).Tien("Đơn giá nhập", c => c.DonGiaNhap)
-            .Tien("Thành tiền", c => c.ThanhTien), "Thêm vào phiếu");
+            .Them("Mã SP", c => c.MaSp, 80).Tien("Đơn giá nhập", c => c.DonGiaNhap).Tien("Thành tiền", c => c.ThanhTien)
+            .So("Số lượng", c => c.SoLuong).Them("Tên sản phẩm", c => c.TenSp, 250, fill: true).Them("Màu", c => c.MauSac, 90)
+            .Them("Size", c => c.KichCo, 60), "Thêm vào phiếu",
+            $"Thêm {kq.HopLe.Count} dòng từ Excel vào phiếu nhập đang lập?\n\n"
+            + "• Sản phẩm đã có trong phiếu sẽ được cộng dồn số lượng, không tạo dòng trùng.\n"
+            + "• Bước này CHƯA ghi vào CSDL: chỉ khi bấm Lưu phiếu (và xác nhận) thì phiếu mới được lưu và tồn kho mới được cộng.");
         if (xem.ShowDialog(this) != DialogResult.OK) return;
         var congDon = kq.HopLe.Count(c => ThemDong(c.MaSp, c.TenSp, c.MauSac, c.KichCo, c.SoLuong, c.DonGiaNhap));
         TinhTong();
@@ -366,8 +370,9 @@ public sealed class FormLapHoaDon : FormChungTu
         Tren.Controls.Add(hang2);
         Tren.Controls.Add(hang3);
 
-        _bang = BangDong(_dong, ("MaSp", "Mã SP", 80, false, null), ("TenSp", "Sản phẩm", 0, false, null), ("Ton", "Tồn", 60, false, "N0"),
-            ("SoLuong", "Số lượng", 90, true, "N0"), ("DonGiaBan", "Đơn giá (đã KM)", 130, false, "N0"), ("ThanhTien", "Thành tiền", 130, false, "N0"));
+        _bang = BangDong(_dong, ("MaSp", "Mã SP", 80, false, null), ("DonGiaBan", "Đơn giá (đã KM)", 130, false, "N0"),
+            ("ThanhTien", "Thành tiền", 130, false, "N0"), ("SoLuong", "Số lượng", 90, true, "N0"), ("Ton", "Tồn", 60, false, "N0"),
+            ("TenSp", "Sản phẩm", 0, false, null));
         _bang.CellEndEdit += (_, _) => HenTinh();
         _bang.UserDeletedRow += (_, _) => HenTinh();
         var tong = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.TopDown, Padding = new Padding(0, 6, 0, 0) };
@@ -579,8 +584,8 @@ public sealed class FormLapDoiTra : FormChungTu
         Tren.Controls.Add(hang1);
         Tren.Controls.Add(hang2);
 
-        _dongHd.Them("Mã SP", c => c.MaSp, 80).Them("Sản phẩm đã mua", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 260, fill: true)
-            .So("SL mua", c => c.SoLuong, 70).Tien("Đơn giá", c => c.DonGiaBan, 110);
+        _dongHd.Them("Mã SP", c => c.MaSp, 80).Tien("Đơn giá", c => c.DonGiaBan, 110).So("SL mua", c => c.SoLuong, 70)
+            .Them("Sản phẩm đã mua", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 260, fill: true);
         _dongHd.ChuKhiTrong = "Chưa tải hóa đơn";
         _dongHd.ChonThayDoi += _ => NapBienThe();
 

@@ -111,6 +111,11 @@ public sealed class SanPhamMH : ManHinh
         Nut("Xuất Excel", Keys.Control | Keys.E, XuatExcel);
         Nut("Nhập Excel", Keys.Control | Keys.I, NhapExcel);
         Nut("File mẫu", Keys.None, () => XuatFile.LuuExcel(FindForm(), new ExcelBLL().MauSanPham(), "Mau_SanPham"));
+        KhoangCach();
+        // Doi gia hang loat: tai bang gia (cac SP dang loc) -> dien "Don gia moi" -> nap lai
+        Nut("Tải bảng giá", Keys.Control | Keys.Shift | Keys.G, TaiBangGia);
+        Nut("Cập nhật giá từ Excel", Keys.Control | Keys.G, CapNhatGiaExcel);
+        KhoangCach();
         Nut("Làm mới", Keys.F5, LamMoi);
         Phim("Đổi chế độ tìm kiếm", Keys.F3, _tim.DoiCheDo);
 
@@ -118,9 +123,10 @@ public sealed class SanPhamMH : ManHinh
         var loc = GiaoDien.HangNgang();
         loc.Controls.AddRange(new Control[] { _tim, GiaoDien.Nhan("Loại"), _loai, GiaoDien.Nhan("Trạng thái"), _trangThai, _tonThap });
 
-        _luoi.Them("Mã SP", s => s.MaSp, 70).Them("Mã loại", s => s.MaLoaiSp, 70).Them("Tên sản phẩm", s => s.TenSp, 240, fill: true).Them("Loại", s => s.TenLoaiSp, 110)
-            .Them("Màu", s => s.MauSac, 100).Them("Size", s => s.KichCo, 55).Tien("Đơn giá", s => s.DonGia, 100)
+        _luoi.Them("Mã SP", s => s.MaSp, 70).Them("Mã loại", s => s.MaLoaiSp, 70).Tien("Đơn giá", s => s.DonGia, 100)
             .Them("Giá KM hôm nay", s => _giaKm.TryGetValue(s.MaSp, out var g) ? g : null, 115, "N0", canPhai: true, mau: _ => GiaoDien.Do)
+            .Them("Tên sản phẩm", s => s.TenSp, 240, fill: true).Them("Loại", s => s.TenLoaiSp, 110)
+            .Them("Màu", s => s.MauSac, 100).Them("Size", s => s.KichCo, 55)
             .Them("Tồn", s => s.SoLuong, 60, "N0", canPhai: true, mau: s => s.SoLuong < QuyTac.NguongTonThap ? GiaoDien.Do : null)
             .TrangThai("Trạng thái", s => s.TrangThai, Nhan.TrangThaiSanPham, 95);
         _luoi.MoDong += _ => Sua();
@@ -262,11 +268,54 @@ public sealed class SanPhamMH : ManHinh
             }, out var kq)) return;
         using var xem = new FormXemTruocExcel<SanPhamDTO>("Xem trước sản phẩm từ Excel", kq, l => l
             .Them("Tên sản phẩm", s => s.TenSp, 220, fill: true).Them("Mã loại", s => s.MaLoaiSp, 80).Them("Màu", s => s.MauSac, 90)
-            .Them("Size", s => s.KichCo, 60).Tien("Đơn giá", s => s.DonGia).Them("Chất liệu", s => s.ChatLieu, 120), "Thêm");
+            .Them("Size", s => s.KichCo, 60).Tien("Đơn giá", s => s.DonGia).Them("Chất liệu", s => s.ChatLieu, 120), "Thêm",
+            $"Nạp {kq.HopLe.Count} sản phẩm mới vào CSDL (bảng SAN_PHAM)?\n\n"
+            + "• Mã SP do hệ thống tự sinh, tồn kho = 0 (lập phiếu nhập để có hàng).\n"
+            + "• Tất cả hoặc không: lỗi 1 dòng khi ghi thì không dòng nào được thêm.\n"
+            + "• Sau khi nạp không hoàn tác tự động được.");
         if (xem.ShowDialog(FindForm()) != DialogResult.OK) return;
         // tat ca hoac khong: SanPhamBLL.ThemNhieu chay trong 1 giao dich
         if (!ThaoTac.Chay("Nhập sản phẩm từ Excel", () => new ExcelBLL().NhapSanPham(kq.HopLe), out var moi)) return;
         HopThoai.ThongBao($"Đã thêm {moi.Count} SKU ({moi.First().MaSp} … {moi.Last().MaSp}). Tồn kho = 0, lập phiếu nhập để có hàng.");
+        LamMoi();
+    }
+
+    // Bang gia hien tai cua cac SP dang hien (theo bo loc), cot "Đơn giá mới" de trong cho nguoi dung dien
+    private void TaiBangGia()
+    {
+        var ds = _luoi.DuLieu;
+        if (ds.Count == 0) { HopThoai.Canh("Danh sách đang trống, bỏ bớt bộ lọc rồi tải lại."); return; }
+        if (ThaoTac.Chay("Tải bảng giá", () => new ExcelBLL().MauCapNhatGia(ds), out var file))
+            XuatFile.LuuExcel(FindForm(), file, "BangGia_CapNhat");
+    }
+
+    // Cap nhat gia ban hang loat tu Excel: xem truoc gia cu -> gia moi, hoi xac nhan, 1 giao dich
+    private void CapNhatGiaExcel()
+    {
+        var duongDan = XuatFile.ChonFileExcel(FindForm());
+        if (duongDan == null) return;
+        if (!ThaoTac.Chay("Đọc Excel cập nhật giá", () =>
+            {
+                using var s = File.OpenRead(duongDan);
+                return new ExcelBLL().DocCapNhatGia(s);
+            }, out var kq)) return;
+        if (kq.TongSoDong == 0)
+        {
+            HopThoai.Canh("File không có dòng nào cần đổi giá (cột \"Đơn giá mới\" trống hoặc bằng giá hiện tại).");
+            return;
+        }
+        var tang = kq.HopLe.Count(d => d.ChenhLech > 0);
+        using var xem = new FormXemTruocExcel<CapNhatGiaDTO>("Xem trước cập nhật giá bán từ Excel", kq, l => l
+            .Them("Mã SP", d => d.MaSp, 70).Tien("Giá hiện tại", d => d.GiaCu, 105).Tien("Giá mới", d => d.GiaMoi, 105)
+            .Them("Chênh lệch", d => d.ChenhLech, 105, "+#,##0;-#,##0", canPhai: true, mau: d => d.ChenhLech < 0 ? GiaoDien.Do : GiaoDien.XanhLa)
+            .Them("Sản phẩm", d => $"{d.TenSp} - {d.MauSac} - {d.KichCo}", 260, fill: true), "Cập nhật giá",
+            $"Đổi giá bán của {kq.HopLe.Count} sản phẩm trong CSDL (bảng SAN_PHAM, cột don_gia)?\n\n"
+            + $"• {tang} SP tăng giá, {kq.HopLe.Count - tang} SP giảm giá.\n"
+            + "• Áp dụng ngay cho bán tại quầy và web; hóa đơn / đơn hàng cũ giữ giá lúc bán.\n"
+            + "• Tất cả hoặc không: lỗi 1 dòng khi ghi thì không giá nào bị đổi.");
+        if (xem.ShowDialog(FindForm()) != DialogResult.OK) return;
+        if (!ThaoTac.Chay("Cập nhật giá từ Excel", () => new ExcelBLL().NhapCapNhatGia(kq.HopLe), out var so)) return;
+        HopThoai.ThongBao($"Đã cập nhật giá bán cho {so} sản phẩm.");
         LamMoi();
     }
 
@@ -314,8 +363,8 @@ public sealed class NhaCungCapMH : ManHinh
             .Them("Email", n => n.Email, 170).Them("Mã số thuế", n => n.MaSoThue, 110)
             .TrangThai("Trạng thái", n => n.TrangThai, Nhan.TrangThaiNcc, 110);
         _luoi.MoDong += _ => Sua();
-        _phieu.Them("Mã phiếu", p => p.MaPhieuNhap, 90).Ngay("Ngày nhập", p => p.NgayNhap).Them("Người lập", p => p.TenNhanVien, 130, fill: true)
-            .Tien("Tổng tiền", p => p.TongTien);
+        _phieu.Them("Mã phiếu", p => p.MaPhieuNhap, 90).Tien("Tổng tiền", p => p.TongTien).Ngay("Ngày nhập", p => p.NgayNhap)
+            .Them("Người lập", p => p.TenNhanVien, 130, fill: true);
         _phieu.ChuKhiTrong = "Chưa có phiếu nhập";
         _phieu.MoDong += _ => MoManHinh?.Invoke("PhieuNhap", null);
         _chiTiet = new KhungChiTiet("Chi tiết nhà cung cấp", _phieu.Grid, "Phiếu nhập từ nhà cung cấp này");
@@ -421,7 +470,10 @@ public sealed class NhaCungCapMH : ManHinh
             }, out var kq)) return;
         using var xem = new FormXemTruocExcel<NhaCungCapDTO>("Xem trước nhà cung cấp từ Excel", kq, l => l
             .Them("Tên nhà cung cấp", n => n.TenNcc, 220, fill: true).Them("Địa chỉ", n => n.DiaChi, 180).Them("SĐT", n => n.Sdt, 110)
-            .Them("Email", n => n.Email, 150).Them("Mã số thuế", n => n.MaSoThue, 110), "Thêm");
+            .Them("Email", n => n.Email, 150).Them("Mã số thuế", n => n.MaSoThue, 110), "Thêm",
+            $"Nạp {kq.HopLe.Count} nhà cung cấp vào CSDL (bảng NHA_CUNG_CAP)?\n\n"
+            + "• Ghi từng dòng: dòng bị trùng hoặc sai sẽ bỏ qua và báo lại, các dòng khác vẫn được thêm.\n"
+            + "• Sau khi nạp không hoàn tác tự động được.");
         if (xem.ShowDialog(FindForm()) != DialogResult.OK) return;
         if (!ThaoTac.Chay("Nhập NCC từ Excel", () => new ExcelBLL().NhapNhaCungCap(kq.HopLe), out var kqNhap)) return;
         BaoKetQuaNhap(kqNhap.SoDongDaThem, kqNhap.Lois);

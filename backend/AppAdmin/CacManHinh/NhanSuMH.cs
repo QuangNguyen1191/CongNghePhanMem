@@ -51,16 +51,16 @@ public sealed class KhachHangMH : ManHinh
             .TrangThai("Hạng", k => k.HangThanhVien, Nhan.HangThanhVien, 85).So("Điểm", k => k.DiemTichLuy, 65);
         _luoi.MoDong += _ => Sua();
 
-        _don.Them("Mã đơn", d => d.MaDon, 80).Ngay("Ngày đặt", d => d.NgayDat, 120, coGio: true)
-            .TrangThai("Trạng thái", d => d.TrangThai, Nhan.TrangThaiDon, 110).Tien("Tổng tiền", d => d.TongTien, 110);
+        _don.Them("Mã đơn", d => d.MaDon, 80).Tien("Tổng tiền", d => d.TongTien, 110).Ngay("Ngày đặt", d => d.NgayDat, 120, coGio: true)
+            .TrangThai("Trạng thái", d => d.TrangThai, Nhan.TrangThaiDon, 110);
         _don.ChuKhiTrong = "Chưa có đơn đặt hàng";
         _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).Tien("Tổng tiền", h => h.TongTien, 110).Them("Voucher", h => h.MaVoucher ?? "", 90)
             .Tien("Giảm giá", h => h.TienGiam, 90).Ngay("Ngày lập", h => h.NgayLap)
             .TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110);
         _hoaDon.ChuKhiTrong = "Chưa có hóa đơn";
-        _gio.Them("Mã SP", c => c.MaSp, 70).Them("Sản phẩm", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 180, fill: true)
-            .So("SL", c => c.SoLuong, 50).Tien("Đơn giá", c => c.DonGia, 95).Them("Tồn", c => c.TonKho, 55, "N0", true,
-                mau: c => c.TonKho < c.SoLuong ? GiaoDien.Do : null);
+        _gio.Them("Mã SP", c => c.MaSp, 70).Tien("Đơn giá", c => c.DonGia, 95).So("SL", c => c.SoLuong, 50)
+            .Them("Tồn", c => c.TonKho, 55, "N0", true, mau: c => c.TonKho < c.SoLuong ? GiaoDien.Do : null)
+            .Them("Sản phẩm", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 180, fill: true);
         _gio.ChuKhiTrong = "Giỏ hàng trống";
         _xoaGio.Click += (_, _) => XoaGio();
 
@@ -243,7 +243,11 @@ public sealed class KhachHangMH : ManHinh
             }, out var kq)) return;
         using var xem = new FormXemTruocExcel<KhachHangDTO>("Xem trước khách hàng từ Excel", kq, l => l
             .Them("Họ tên", k => k.HoTen, 180, fill: true).Them("SĐT", k => k.Sdt, 110).Them("Email", k => k.Email, 170)
-            .Ngay("Ngày sinh", k => k.NgaySinh).Them("Tỉnh / thành", k => k.TinhThanh, 120), "Thêm");
+            .Ngay("Ngày sinh", k => k.NgaySinh).Them("Tỉnh / thành", k => k.TinhThanh, 120), "Thêm",
+            $"Nạp {kq.HopLe.Count} khách hàng vào CSDL (bảng KHACH_HANG)?\n\n"
+            + "• Ghi từng dòng: dòng trùng SĐT / email với khách đã có sẽ bỏ qua và báo lại, các dòng khác vẫn được thêm.\n"
+            + "• Khách được thêm như khách tại quầy (chưa có tài khoản web).\n"
+            + "• Sau khi nạp không hoàn tác tự động được.");
         if (xem.ShowDialog(FindForm()) != DialogResult.OK) return;
         if (!ThaoTac.Chay("Nhập khách hàng từ Excel", () => new ExcelBLL().NhapKhachHang(kq.HopLe), out var kqNhap)) return;
         NhaCungCapMH.BaoKetQuaNhap(kqNhap.SoDongDaThem, kqNhap.Lois);
@@ -289,9 +293,10 @@ public sealed class NhanVienMH : ManHinh
         Muc.Nap(_trangThai, Nhan.CacMuc(Nhan.TrangThaiNhanVien), "DANG_LAM");
         var loc = GiaoDien.HangNgang();
         loc.Controls.AddRange(new Control[] { _tim, GiaoDien.Nhan("Trạng thái"), _trangThai });
-        _luoi.Them("Mã NV", n => n.MaNv, 70).Them("Mã TK", n => n.MaTk, 70).Them("Họ tên", n => n.HoTen, 170, fill: true).Them("Chức vụ", n => n.ChucVu, 170)
+        _luoi.Them("Mã NV", n => n.MaNv, 70).Them("Mã TK", n => n.MaTk, 70).Tien("Lương", n => n.Luong, 105)
+            .Them("Họ tên", n => n.HoTen, 170, fill: true).Them("Chức vụ", n => n.ChucVu, 170)
             .Them("SĐT", n => n.Sdt, 100).Them("Email", n => n.Email, 190).Ngay("Vào làm", n => n.NgayVaoLam)
-            .Tien("Lương", n => n.Luong, 105).Them("Tài khoản", n => n.TenDangNhap, 110)
+            .Them("Tài khoản", n => n.TenDangNhap, 110)
             .TrangThai("Vai trò", n => n.VaiTro, Nhan.VaiTro, 120).TrangThai("Trạng thái", n => n.TrangThai, Nhan.TrangThaiNhanVien, 90);
         _luoi.MoDong += _ => Sua();
         _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)

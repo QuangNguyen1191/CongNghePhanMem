@@ -121,8 +121,8 @@ public sealed class TongQuanMH : HaTang.ManHinh
         _bieuDo.TieuDe = $"Thu - chi - lợi nhuận theo tháng năm {homNay.Year}";
         _bieuDo.Dat(d.ThuChi.Select(x => x.Ky[..2]).Select(t => "T" + t.TrimStart('0')).ToList(), new List<BieuDoCot.Chuoi>
         {
-            new("Tổng thu", GiaoDien.Den, d.ThuChi.Select(x => x.TongThu).ToList()),
-            new("Tổng chi (nhập hàng + hoàn trả)", GiaoDien.Xam, d.ThuChi.Select(x => x.TongChi).ToList()),
+            new("Tổng thu", GiaoDien.CotXanhLa, d.ThuChi.Select(x => x.TongThu).ToList()),
+            new("Tổng chi (nhập hàng + hoàn trả)", GiaoDien.CotVang, d.ThuChi.Select(x => x.TongChi).ToList()),
             new("Lợi nhuận", GiaoDien.Do, d.ThuChi.Select(x => x.LoiNhuan).ToList()),
         });
     }

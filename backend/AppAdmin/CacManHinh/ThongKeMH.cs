@@ -1,4 +1,4 @@
-namespace AppAdmin.CacManHinh;
+﻿namespace AppAdmin.CacManHinh;
 
 // Yeu cau 3 + 5a-5e: moi bao cao chay duoc theo 2 cach cua ThongKeBLL
 //   TAI_SU_DUNG : dung lai danh sach hoa don / chi tiet / khoan chi da tai (gom nhom bang LINQ), lan sau 0 cau SQL
@@ -40,13 +40,18 @@ public sealed class ThongKeMH : ManHinh
     private readonly Panel _khungSoSanh = new() { Dock = DockStyle.Top, Height = 0, Padding = new Padding(0, 4, 0, 4) };
     private readonly Label _ketLuan = new() { Dock = DockStyle.Bottom, Height = 26, Font = GiaoDien.ChuDam };
     private readonly BieuDoCot _bieuDo = new() { Dock = DockStyle.Fill };
+    // 5e: bieu do thu 2 (tong ca nam tung san pham), nam duoi bieu do 4 quy
+    private readonly BieuDoCot _bieuDoTong = new() { Dock = DockStyle.Bottom, Visible = false };
     private readonly Button _xemTatCa;
     private BangThongKeDTO? _bang;
     private List<int> _cacNam = new();
     private bool _tatCa;
 
-    // Mac dinh chi hien 10 dong (doi tuong doanh thu cao nhat / 10 ky gan nhat) + dong Tong cong
+    // Mac dinh chi hien 10 dong (doi tuong doanh thu cao nhat) + dong Tong cong; 5b hien 12 ky gan nhat (12 thang / 12 quy = 3 nam)
     private const int SoDongGon = 10;
+    private int SoGon => BaoCao.Ma == "5b" ? 12 : SoDongGon;
+    // 5b: muc chon "3 nam gan nhat" (mac dinh)
+    private const string BaNamGanNhat = "3NAM";
 
     private sealed record DongSoSanh(string Cach, long ThoiGianMs, int SoCau, int SoDong, string GhiChu);
 
@@ -100,6 +105,8 @@ public sealed class ThongKeMH : ManHinh
         bang.Controls.Add(_tieuDe);
         var bieuDo = GiaoDien.Khung(dem: 6);
         bieuDo.Controls.Add(_bieuDo);
+        bieuDo.Controls.Add(_bieuDoTong);
+        bieuDo.Resize += (_, _) => _bieuDoTong.Height = bieuDo.ClientSize.Height * 45 / 100;
 
         NoiDung.Controls.Add(BoCuc.ChiaDoi(bang, bieuDo, 60));
         NoiDung.Controls.Add(_khungSoSanh);
@@ -130,7 +137,8 @@ public sealed class ThongKeMH : ManHinh
                 break;
             case "5b":
                 Dong("Kỳ", _kieu);
-                Muc.Nap(_nam, new[] { new Muc(null, "Tất cả các năm") }.Concat(_cacNam.Select(n => new Muc(n.ToString(), n.ToString()))), chonNam);
+                Muc.Nap(_nam, new[] { new Muc(BaNamGanNhat, $"{ThongKeBLL.SoNamGanNhat} năm gần nhất"), new Muc(null, "Tất cả các năm") }
+                    .Concat(_cacNam.Select(n => new Muc(n.ToString(), n.ToString()))), chonNam ?? BaNamGanNhat);
                 Dong("Năm", _nam);
                 break;
             case "5d":
@@ -138,7 +146,8 @@ public sealed class ThongKeMH : ManHinh
                 Dong("Năm", _nam);
                 break;
             case "5e":
-                Muc.Nap(_nam, _cacNam.Select(n => new Muc(n.ToString(), n.ToString())), chonNam ?? _cacNam.LastOrDefault().ToString());
+                Muc.Nap(_nam, _cacNam.Select(n => new Muc(n.ToString(), n.ToString())),
+                    int.TryParse(chonNam, out _) ? chonNam : _cacNam.LastOrDefault().ToString());
                 Dong("Năm", _nam);
                 break;
             default:
@@ -184,6 +193,7 @@ public sealed class ThongKeMH : ManHinh
         _bieuDo.TieuDe = _tieuDe.Text;
         _bieuDo.ChuKhiTrong = "Chỉ dành cho giám đốc";
         _bieuDo.Xoa();
+        _bieuDoTong.Visible = false;
     }
 
     private BangThongKeDTO Tinh(string cach)
@@ -194,7 +204,7 @@ public sealed class ThongKeMH : ManHinh
         return BaoCao.Ma switch
         {
             "5a" => bll.TongTienKhoang(_tu.Value.Date, _den.Value.Date, cach),
-            "5b" => bll.ThuChiLoiNhuan(Muc.Lay(_kieu) ?? "THANG", nam, cach),
+            "5b" => bll.ThuChiLoiNhuan(Muc.Lay(_kieu) ?? "THANG", nam, cach, Muc.Lay(_nam) == BaNamGanNhat ? ThongKeBLL.TuNamGanNhat : null),
             "5c" => bll.TheoNhanVienNam(cach),
             "5d" => bll.TheoKhachHang(nam, cach),
             _ => bll.TheoSanPhamQuy(nam ?? DateTime.Today.Year, cach)
@@ -213,8 +223,8 @@ public sealed class ThongKeMH : ManHinh
     {
         var duLieu = bang.Dongs.Where(d => d.Nhan != ThongKeBLL.TongCong).ToList();
         soDuLieu = duLieu.Count;
-        if (!_tatCa && duLieu.Count > SoDongGon)
-            duLieu = BaoCao.Ma == "5b" ? duLieu.TakeLast(SoDongGon).ToList() : duLieu.Take(SoDongGon).ToList();
+        if (!_tatCa && duLieu.Count > SoGon)
+            duLieu = BaoCao.Ma == "5b" ? duLieu.TakeLast(SoGon).ToList() : duLieu.Take(SoGon).ToList();
         return duLieu.Concat(bang.Dongs.Where(d => d.Nhan == ThongKeBLL.TongCong)).ToList();
     }
 
@@ -222,11 +232,11 @@ public sealed class ThongKeMH : ManHinh
     {
         _bang = bang;
         var dongs = DongHien(bang, out var soDuLieu);
-        var gon = soDuLieu > SoDongGon && !_tatCa;
+        var gon = soDuLieu > SoGon && !_tatCa;
         // Nut luon bam duoc (ke ca khi <= 10 dong, luc do 2 che do hien giong nhau)
         _xemTatCa.Enabled = true;
-        _xemTatCa.Text = _tatCa ? $"Thu gọn top {SoDongGon}  (Ctrl+T)" : $"Xem tất cả  (Ctrl+T)";
-        _tieuDe.Text = bang.TieuDe + (gon ? (BaoCao.Ma == "5b" ? $" · {SoDongGon} kỳ gần nhất" : $" · top {SoDongGon}") : "");
+        _xemTatCa.Text = _tatCa ? (BaoCao.Ma == "5b" ? $"Thu gọn {SoGon} kỳ  (Ctrl+T)" : $"Thu gọn top {SoGon}  (Ctrl+T)") : $"Xem tất cả  (Ctrl+T)";
+        _tieuDe.Text = bang.TieuDe + (gon ? (BaoCao.Ma == "5b" ? $" · {SoGon} kỳ gần nhất" : $" · top {SoGon}") : "");
         _meta.Text = $"{(bang.CachTinh == ThongKeBLL.TaiSuDung ? "Tái sử dụng (LINQ)" : "Truy vấn mới (GROUP BY)")}"
                      + $"  ·  {bang.ThoiGianMs} ms  ·  {bang.SoCauTruyVan} câu SQL  ·  hiện {dongs.Count(d => d.Nhan != ThongKeBLL.TongCong)}/{soDuLieu} dòng"
                      + (gon ? "  ·  Tổng cộng tính trên tất cả" : "");
@@ -261,6 +271,7 @@ public sealed class ThongKeMH : ManHinh
     private void VeBieuDo(BangThongKeDTO bang, List<DongThongKeDTO> dongs)
     {
         _bieuDo.TieuDe = _tieuDe.Text;
+        _bieuDoTong.Visible = BaoCao.Ma == "5e" && dongs.Count > 0;
         if (dongs.Count == 0)
         {
             _bieuDo.ChuKhiTrong = "Không có dữ liệu";
@@ -277,15 +288,24 @@ public sealed class ThongKeMH : ManHinh
         {
             _bieuDo.Dat(dongs.Select(d => d.Nhan).ToList(), new List<BieuDoCot.Chuoi>
             {
-                new("Tổng thu", GiaoDien.Den, dongs.Select(d => d.GiaTris[0]).ToList()),
-                new("Tổng chi", GiaoDien.Xam, dongs.Select(d => d.GiaTris[1]).ToList()),
+                new("Tổng thu", GiaoDien.CotXanhLa, dongs.Select(d => d.GiaTris[0]).ToList()),
+                new("Tổng chi", GiaoDien.CotVang, dongs.Select(d => d.GiaTris[1]).ToList()),
                 new("Lợi nhuận", GiaoDien.Do, dongs.Select(d => d.GiaTris[2]).ToList()),
             });
             return;
         }
-        // bang xoay (doi tuong x ky): moi ky 1 mau
-        var top = dongs;
+        // bang xoay (doi tuong x ky): moi ky 1 mau. Bang da sap giam theo tong.
+        // 5e (san pham x quy): TOP 10 san pham, 2 bieu do: tren = 4 quy (moi SP 4 cot), duoi = tong ca nam (moi SP 1 cot)
+        var top = BaoCao.Ma == "5e" ? dongs.Take(SoDongGon).ToList() : dongs;
         var soKy = bang.Cots.Count - 1;
+        if (BaoCao.Ma == "5e")
+        {
+            var nam = Muc.Lay(_nam) is { } n ? $" năm {n}" : "";
+            _bieuDo.TieuDe = $"Top {top.Count} sản phẩm doanh thu cao nhất{nam} · theo 4 quý";
+            _bieuDoTong.TieuDe = $"Top {top.Count} sản phẩm · tổng cộng cả năm{nam.Replace(" năm", "")}";
+            _bieuDoTong.Dat(top.Select(d => d.Nhan).ToList(),
+                new List<BieuDoCot.Chuoi> { new("Tổng cả năm", GiaoDien.CotXanhLa, top.Select(d => d.GiaTris[soKy]).ToList()) });
+        }
         _bieuDo.Dat(top.Select(d => d.Nhan).ToList(),
             Enumerable.Range(0, soKy).Select(k => new BieuDoCot.Chuoi(bang.Cots[k], GiaoDien.BangMau[k % GiaoDien.BangMau.Length],
                 top.Select(d => d.GiaTris[k]).ToList())).ToList());

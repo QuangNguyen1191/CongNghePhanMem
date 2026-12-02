@@ -211,10 +211,10 @@ public sealed class FormChonSanPham : Form
         KeyPreview = true;
         _luoi = new Luoi<SanPhamDTO>(nhieu)
             .Them("Mã SP", s => s.MaSp, 80)
+            .Tien("Đơn giá", s => s.DonGia, 100)
             .Them("Tên sản phẩm", s => s.TenSp, 260, fill: true)
             .Them("Màu", s => s.MauSac, 110)
             .Them("Size", s => s.KichCo, 60)
-            .Tien("Đơn giá", s => s.DonGia, 100)
             .So("Tồn", s => s.SoLuong, 60)
             .TrangThai("Trạng thái", s => s.TrangThai, Nhan.TrangThaiSanPham, 100);
         _luoi.MoDong += _ => XacNhan();
@@ -266,10 +266,12 @@ public sealed class FormChonSanPham : Form
     }
 }
 
-// Yeu cau 7: xem truoc ket qua doc file Excel (dong hop le + loi tung dong) truoc khi ghi vao CSDL
+// Yeu cau 7: xem truoc ket qua doc file Excel (dong hop le + loi tung dong) truoc khi ghi vao CSDL.
+// Bam nut ghi -> HOI XAC NHAN lan nua (noi ro ghi vao bang nao, bao nhieu dong, dong loi bi bo qua), mac dinh chon "No".
+// Chon Yes moi tra ve OK de man hinh goi BLL nap vao CSDL; chon No thi quay lai man xem truoc, chua ghi gi.
 public sealed class FormXemTruocExcel<T> : Form where T : class
 {
-    public FormXemTruocExcel(string tieuDe, KetQuaDocExcelDTO<T> kq, Action<Luoi<T>> khaiBaoCot, string chuNutGhi)
+    public FormXemTruocExcel(string tieuDe, KetQuaDocExcelDTO<T> kq, Action<Luoi<T>> khaiBaoCot, string chuNutGhi, string cauHoiXacNhan)
     {
         Text = tieuDe;
         Font = GiaoDien.Chu;
@@ -301,7 +303,14 @@ public sealed class FormXemTruocExcel<T> : Form where T : class
 
         var ghi = GiaoDien.NutChinh($"{chuNutGhi} {kq.HopLe.Count} dòng hợp lệ  (Ctrl+S)");
         ghi.Enabled = kq.HopLe.Count > 0;
-        ghi.Click += (_, _) => DialogResult = DialogResult.OK;
+        void XacNhan()
+        {
+            var hoi = cauHoiXacNhan
+                      + (kq.Lois.Count > 0 ? $"\n\n{kq.Lois.Count} dòng lỗi trong file sẽ bị bỏ qua." : "")
+                      + "\n\nChọn Yes để nạp, No để quay lại xem trước.";
+            if (HopThoai.Hoi(hoi, "Xác nhận nạp dữ liệu Excel")) DialogResult = DialogResult.OK;
+        }
+        ghi.Click += (_, _) => XacNhan();
         var huy = GiaoDien.NutPhu("Hủy  (Esc)");
         huy.DialogResult = DialogResult.Cancel;
         CancelButton = huy;
@@ -314,7 +323,11 @@ public sealed class FormXemTruocExcel<T> : Form where T : class
         KeyPreview = true;
         KeyDown += (_, e) =>
         {
-            if (e.Control && e.KeyCode == Keys.S && ghi.Enabled) DialogResult = DialogResult.OK;
+            if (e.Control && e.KeyCode == Keys.S && ghi.Enabled)
+            {
+                e.SuppressKeyPress = true;
+                XacNhan();
+            }
         };
     }
 }

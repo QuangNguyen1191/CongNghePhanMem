@@ -1,6 +1,6 @@
 import { expect, request, type Page } from '@playwright/test';
 
-export const API = process.env.API_URL ?? 'http://localhost:5212';
+export const API = process.env.API_URL ?? 'http://localhost:5213';
 /** Nhan cua o bat buoc co dau * phia sau: khop dung ten o, co hoac khong co dau * */
 export const nhan = (ten: string) => new RegExp(`^${ten}( \\*)?$`);
 

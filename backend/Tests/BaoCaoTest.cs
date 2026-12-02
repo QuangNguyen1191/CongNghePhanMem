@@ -31,6 +31,20 @@ public class ThongKeTest : TestCoSo
     [Fact] public void ThuChiTheoThang_5b() => HaiCachKhop(c => _bll.ThuChiLoiNhuan("THANG", 2025, c));
     [Fact] public void ThuChiTheoQuy_5b() => HaiCachKhop(c => _bll.ThuChiLoiNhuan("QUY", null, c));
     [Fact] public void ThuChiTheoNam_5b() => HaiCachKhop(c => _bll.ThuChiLoiNhuan("NAM", null, c));
+    [Fact] public void ThuChi3NamGanNhat_5b() => HaiCachKhop(c => _bll.ThuChiLoiNhuan("THANG", null, c, ThongKeBLL.TuNamGanNhat));
+
+    [Fact]
+    public void ThuChi3NamGanNhat_ChiCoCacNamGanNhat_TongKhopTheoThang()
+    {
+        var tuNam = ThongKeBLL.TuNamGanNhat;
+        var theoNam = _bll.ThuChiLoiNhuan("NAM", null, ThongKeBLL.TruyVanMoi, tuNam);
+        var cacNam = theoNam.Dongs.Where(d => d.Nhan != ThongKeBLL.TongCong).Select(d => int.Parse(d.Nhan[^4..])).ToList();
+        Assert.All(cacNam, n => Assert.InRange(n, tuNam, DateTime.Today.Year));
+        Assert.True(cacNam.Count <= ThongKeBLL.SoNamGanNhat);
+        // tong thu / chi 3 nam: tinh theo thang hay theo nam phai bang nhau
+        var theoThang = _bll.ThuChiLoiNhuan("THANG", null, ThongKeBLL.TaiSuDung, tuNam);
+        Assert.Equal(theoNam.Dongs.Last().GiaTris, theoThang.Dongs.Last().GiaTris);
+    }
     [Fact] public void NhanVienNam_5c() => HaiCachKhop(_bll.TheoNhanVienNam);
     [Fact] public void KhachHangQuy_5d() => HaiCachKhop(c => _bll.TheoKhachHang(2025, c));
     [Fact] public void KhachHangNam_5d() => HaiCachKhop(c => _bll.TheoKhachHang(null, c));
@@ -161,6 +175,78 @@ public class XuatFileTest : TestCoSo
         Assert.True(bll.XuatBangThongKe(new ThongKeBLL().TheoNhanVienNam(ThongKeBLL.TruyVanMoi)).Length > 1000);
     }
 
+    // File Excel tu tao trong bo nho: dong 1 tieu de, cac dong sau du lieu
+    private static MemoryStream TaoExcel(string[] tieuDe, params object[][] dongs)
+    {
+        using var wb = new ClosedXML.Excel.XLWorkbook();
+        var ws = wb.Worksheets.Add("Data");
+        for (var c = 0; c < tieuDe.Length; c++) ws.Cell(1, c + 1).Value = tieuDe[c];
+        for (var r = 0; r < dongs.Length; r++)
+            for (var c = 0; c < dongs[r].Length; c++)
+                ws.Cell(r + 2, c + 1).Value = dongs[r][c] switch
+                {
+                    string s => s, int i => i, decimal m => m, _ => ClosedXML.Excel.Blank.Value
+                };
+        var ms = new MemoryStream();
+        wb.SaveAs(ms);
+        ms.Position = 0;
+        return ms;
+    }
+
+    [Fact]
+    public void Excel_CapNhatGia_TaiBangGia_DienGiaMoi_NapLai()
+    {
+        var bll = new ExcelBLL();
+        var sps = new SanPhamBLL().LayTatCa(true).OrderBy(s => s.MaSp).Take(4).ToList();
+        // file bang gia do app tao: doc lai ngay (chua dien gia moi) -> khong co dong nao can doi
+        Assert.Equal(0, bll.DocCapNhatGia(new MemoryStream(bll.MauCapNhatGia(sps))).TongSoDong);
+
+        var tieuDe = new[] { "Mã SP*", "Đơn giá mới*" };
+        var kq = bll.DocCapNhatGia(TaoExcel(tieuDe,
+            new object[] { sps[0].MaSp, sps[0].DonGia + 10000 },   // tang
+            new object[] { sps[1].MaSp, sps[1].DonGia - 10000 },   // giam
+            new object[] { sps[2].MaSp, sps[2].DonGia },           // bang gia cu -> bo qua
+            new object[] { sps[3].MaSp, "" },                       // de trong -> bo qua
+            new object[] { "SP999", 100000 },                       // loi
+            new object[] { sps[0].MaSp, 1000 },                     // lap -> loi
+            new object[] { sps[3].MaSp, -5 }));                     // am -> loi
+        Assert.Equal(2, kq.HopLe.Count);
+        Assert.Equal(3, kq.Lois.Count);
+        Assert.Equal(10000, kq.HopLe[0].ChenhLech);
+
+        try
+        {
+            Assert.Equal(2, bll.NhapCapNhatGia(kq.HopLe));
+            Assert.Equal(sps[0].DonGia + 10000, new SanPhamBLL().LayTheoMa(sps[0].MaSp).DonGia);
+            Assert.Equal(sps[1].DonGia - 10000, new SanPhamBLL().LayTheoMa(sps[1].MaSp).DonGia);
+            Assert.Equal(sps[2].DonGia, new SanPhamBLL().LayTheoMa(sps[2].MaSp).DonGia);
+        }
+        finally
+        {
+            new SanPhamBLL().CapNhatGia(sps.Take(2).Select(s => new CapNhatGiaDTO { MaSp = s.MaSp, GiaMoi = s.DonGia }).ToList());
+        }
+    }
+
+    [Fact]
+    public void Excel_KhuyenMai_SanPham_Voucher_BatLoiTungDong()
+    {
+        var bll = new ExcelBLL();
+        var ban = new SanPhamBLL().LayTatCa(true).OrderBy(s => s.MaSp).Take(2).ToList();
+        var sp = bll.DocKmSanPham(TaoExcel(new[] { "Mã SP*", "% giảm*" },
+            new object[] { ban[0].MaSp.ToLower(), 20 }, new object[] { ban[1].MaSp, 35 },
+            new object[] { "SP999", 10 }, new object[] { ban[0].MaSp, 15 }, new object[] { ban[1].MaSp, 0 }));
+        Assert.Equal(new[] { ban[0].MaSp, ban[1].MaSp }, sp.HopLe.Select(c => c.MaSp));
+        Assert.Equal(3, sp.Lois.Count);
+        Assert.Single(bll.DocKmSanPham(new MemoryStream(bll.MauKmSanPham())).HopLe);
+
+        var vc = bll.DocVoucher(TaoExcel(new[] { "Mã voucher*", "% giảm*" },
+            new object[] { "kol2027a", 15 }, new object[] { "KOL2027B", 10 },
+            new object[] { "GIAM 20", 20 }, new object[] { "WELCOME10", 10 }, new object[] { "KOL2027A", 5 }), null);
+        Assert.Equal(new[] { "KOL2027A", "KOL2027B" }, vc.HopLe.Select(v => v.MaVoucher));
+        Assert.Equal(3, vc.Lois.Count);
+        Assert.Contains(vc.Lois, l => l.ThongBao.Contains("WELCOME10"));
+    }
+
     [Fact]
     public void Pdf_HoaDon_PhieuNhap_BaoCao()
     {
@@ -194,5 +280,65 @@ public class NhatKySqlTest : TestCoSo
         Assert.Equal("LayChiTiet", cau.HamGoi);
         Assert.True(cau.Dong > 0);
         Assert.Contains("CHI_TIET_HOA_DON", cau.CauSql);
+    }
+}
+
+// Doc dung 7 file Excel mau trong du-lieu-test\excel (chi doc + kiem tra, khong ghi CSDL).
+// So dong hop le / loi khop voi bang "dong loi de san" trong du-lieu-test\excel\README.md
+public class FileExcelMauTest : TestCoSo
+{
+    private readonly ExcelBLL _excel = new();
+
+    // Tim thu muc goc repo tu vi tri file .cs nay (test build ra thu muc tam nen khong dung duoc thu muc chay)
+    private static string ThuMucExcel([System.Runtime.CompilerServices.CallerFilePath] string file = "") =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "..", "..", "du-lieu-test", "excel"));
+
+    private KetQuaDocExcelDTO<T> Doc<T>(string ten, Func<Stream, KetQuaDocExcelDTO<T>> doc)
+    {
+        var duongDan = Path.Combine(ThuMucExcel(), ten);
+        Assert.True(File.Exists(duongDan), $"Thiếu file mẫu {duongDan}");
+        using var s = File.OpenRead(duongDan);
+        return doc(s);
+    }
+
+    private static void Dem<T>(KetQuaDocExcelDTO<T> kq, int hopLe, int loi)
+    {
+        Assert.Equal(hopLe, kq.HopLe.Count);
+        Assert.Equal(loi, kq.Lois.Count);
+    }
+
+    [Fact] public void SanPham() => Dem(Doc("1_SanPham_NapThu.xlsx", _excel.DocSanPham), 8, 2);
+    [Fact] public void KhachHang() => Dem(Doc("2_KhachHang_NapThu.xlsx", _excel.DocKhachHang), 11, 1);
+    [Fact] public void NhaCungCap() => Dem(Doc("3_NhaCungCap_NapThu.xlsx", _excel.DocNhaCungCap), 5, 0);
+
+    [Fact]
+    public void ChiTietPhieuNhap_DocDuDongHopLe()
+    {
+        var kq = Doc("4_ChiTietPhieuNhap_NapThu.xlsx", _excel.DocChiTietPhieuNhap);
+        Dem(kq, 9, 2);   // loi: SP999 khong co, so luong = 0
+        // ham doc giu nguyen tung dong; dong SP187 lap lai do form lap phieu nhap cong don vao dong tren (8 SP)
+        Assert.Equal(2, kq.HopLe.Count(d => d.MaSp == "SP187"));
+        Assert.Equal(8, kq.HopLe.Select(d => d.MaSp).Distinct().Count());
+        Assert.Equal(40, kq.HopLe.Where(d => d.MaSp == "SP187").Sum(d => d.SoLuong));
+    }
+
+    [Fact]
+    public void CapNhatGia_BoQuaDongTrongVaGiaKhongDoi()
+    {
+        var kq = Doc("5_CapNhatGia_NapThu.xlsx", _excel.DocCapNhatGia);
+        Dem(kq, 11, 2);
+        Assert.DoesNotContain(kq.HopLe, d => d.MaSp == "SP009");
+        Assert.All(kq.HopLe.Where(d => string.Compare(d.MaSp, "SP008") <= 0), d => Assert.Equal(249000, d.GiaMoi));
+    }
+
+    [Fact] public void KhuyenMaiSanPham() => Dem(Doc("6_KM_SanPham_NapThu.xlsx", _excel.DocKmSanPham), 10, 4);
+
+    [Fact]
+    public void Voucher_VietHoaVaBatTrung()
+    {
+        var kq = Doc("7_Voucher_NapThu.xlsx", s => _excel.DocVoucher(s, null));
+        Dem(kq, 7, 4);
+        Assert.Contains(kq.HopLe, v => v.MaVoucher == "SINHVIEN2027");
+        Assert.DoesNotContain(kq.HopLe, v => v.MaVoucher == "WELCOME10");
     }
 }

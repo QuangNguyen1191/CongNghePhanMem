@@ -128,10 +128,10 @@ Dữ liệu mẫu có hóa đơn các năm **2024, 2025, 2026**.
 | ☐ | Báo cáo | Làm | Đạt khi |
 | --- | --- | --- | --- |
 | ☐ | **5a.** Tổng tiền từ ngày A tới ngày B | `Alt+1`, chọn Từ `01/01/2025`, Đến `31/12/2025`, `F5` | Ra số hóa đơn đã thanh toán và tổng tiền trong khoảng đó. Đổi ngày thì số đổi theo |
-| ☐ | **5b.** Thu - chi - lợi nhuận theo tháng / quý / năm | `Alt+2`, chọn "Theo tháng" + năm `2025`, `F5`. Rồi thử "Theo quý", "Theo năm", và năm = "Tất cả các năm" | Mỗi kỳ có 3 cột **Thu, Chi, Lợi nhuận** + dòng **Tổng cộng**. Lợi nhuận âm hiện chữ đỏ |
+| ☐ | **5b.** Thu - chi - lợi nhuận theo tháng / quý / năm | `Alt+2`: năm mặc định là **"3 năm gần nhất"** (2024–2026). Thử "Theo tháng", "Theo quý", "Theo năm"; rồi chọn 1 năm (`2025`) hoặc "Tất cả các năm" | Mỗi kỳ có 3 cột **Tổng thu** (tổng tiền bán hàng), **Tổng chi**, **Lợi nhuận** (= thu − chi) + dòng **Tổng cộng**. Tiêu đề ghi `3 năm gần nhất (2024–2026)`. Theo năm ra đúng 3 dòng; theo quý 12 dòng. Lợi nhuận âm hiện chữ đỏ |
 | ☐ | **5c.** Theo nhân viên × năm | `Alt+3`, `F5` | Mỗi dòng 1 nhân viên (NV1, NV2...), mỗi năm 1 cột + cột **Tổng cộng**, dòng cuối **Tổng cộng** |
 | ☐ | **5d.** Theo khách hàng × quý / năm | `Alt+4`, chọn `2025 (cột = quý)`, `F5`; rồi chọn `Tất cả (cột = năm)` | 1 năm: cột Quý 1-4. Tất cả: mỗi năm 1 cột. Có dòng và cột **Tổng cộng** |
-| ☐ | **5e.** Theo sản phẩm × quý (giám đốc) | Đăng nhập **`giamdoc`**, `Alt+5`, chọn năm `2025`, `F5` | Mỗi dòng 1 sản phẩm (SP1, SP2...), cột Quý 1-4 + **Tổng cộng** |
+| ☐ | **5e.** Theo sản phẩm × quý (giám đốc) | Đăng nhập **`giamdoc`**, `Alt+5`, chọn năm `2025`, `F5` | Bảng: **top 10** sản phẩm, cột Quý 1-4 + **Tổng cộng**. Bên phải có **2 biểu đồ**: trên là **4 quý** (mỗi SP 4 cột, mỗi quý 1 màu), dưới là **tổng cộng cả năm** (mỗi SP 1 cột xanh lá, có số trên đầu cột) |
 | ☐ | **5e bị chặn với người không phải giám đốc** | Đăng xuất, đăng nhập **`quanly`** (Quản lý cửa hàng), `Ctrl+9`, `Alt+5` | Bảng và biểu đồ trống, tiêu đề ghi "5e. Theo sản phẩm × quý: chỉ dành cho giám đốc", dòng dưới ghi tài khoản Trần Thu Hà (Quản lý cửa hàng) không có quyền. Thanh trạng thái **không** có câu SQL nào chạy. Các báo cáo 5a-5d vẫn xem bình thường |
 | ☐ | Xuất báo cáo | Ở báo cáo bất kỳ: `Ctrl+E` (Excel), `Ctrl+P` (PDF) | File mở ra được, có đủ dòng Tổng cộng |
 
@@ -144,7 +144,7 @@ Dữ liệu mẫu có hóa đơn các năm **2024, 2025, 2026**.
 | ☐ | Nhìn bố cục màn hình | Chọn loại báo cáo, tham số, cách tính nằm **chung 1 hàng ngang** ở trên. Bảng bên **trái**, **biểu đồ cột bên phải**; kéo được vạch chia ở giữa |
 | ☐ | 5e năm 2025, đăng nhập `giamdoc` (nhiều hơn 10 sản phẩm) | Tiêu đề ghi `· top 10`, bảng hiện 10 sản phẩm doanh thu cao nhất + Tổng cộng. Dòng thông tin ghi `hiện 10/<tổng> dòng · Tổng cộng tính trên tất cả` |
 | ☐ | Bấm **Xem tất cả** (`Ctrl+T`) | Hiện đủ mọi dòng, nút đổi thành **Thu gọn top 10**. Biểu đồ cũng vẽ đủ |
-| ☐ | 5b theo tháng, "Tất cả các năm" | Mặc định hiện **10 kỳ gần nhất** |
+| ☐ | 5b theo tháng, "3 năm gần nhất" | Mặc định hiện **12 kỳ gần nhất** (theo quý thì vừa đủ 12 quý của 3 năm); **Xem tất cả** hiện đủ 36 tháng |
 | ☐ | 5c (chỉ 6 nhân viên) | Nút **Xem tất cả vẫn bấm được**. Bấm thì nút đổi thành "Thu gọn top 10" và ngược lại; bảng vẫn hiện đủ 6 nhân viên ở cả 2 chế độ (dòng thông tin ghi `hiện 6/6 dòng`) |
 | ☐ | Rê chuột lên cột của biểu đồ | Hiện giá trị của cột đó |
 
@@ -186,7 +186,12 @@ File lưu ở `Tài liệu\QLBanThoiTrang`.
 | --- | --- | --- |
 | ☐ | **Sản phẩm** (`Ctrl+4`) → `Ctrl+E` Xuất Excel | File mở được, đủ 195 SKU, có tiêu đề |
 | ☐ | Bấm **File mẫu** | Ra file Excel mẫu có dòng ví dụ |
-| ☐ | Điền 2 dòng vào file mẫu: 1 dòng đúng, 1 dòng sai (ví dụ để trống tên hoặc giá là chữ). Lưu file. `Ctrl+I` Nhập Excel, chọn file | Hiện **xem trước**: 1 dòng hợp lệ, 1 dòng lỗi kèm lý do. Bấm Lưu → chỉ dòng hợp lệ được thêm |
+| ☐ | Điền 2 dòng vào file mẫu: 1 dòng đúng, 1 dòng sai (ví dụ để trống tên hoặc giá là chữ). Lưu file. `Ctrl+I` Nhập Excel, chọn file | Hiện **xem trước**: 1 dòng hợp lệ, 1 dòng lỗi kèm lý do. Chưa có gì trong CSDL |
+| ☐ | Bấm **Thêm 1 dòng hợp lệ** | Hiện hộp **hỏi xác nhận** (nạp bao nhiêu dòng, vào bảng nào, dòng lỗi bị bỏ qua), nút mặc định **No**. Chọn No → quay lại xem trước, không thêm gì. Chọn Yes → chỉ dòng hợp lệ được thêm |
+| ☐ | Nhanh hơn: dùng các file **có sẵn dữ liệu** trong `du-lieu-test\excel` (xem README trong đó) | Mỗi file có vài dòng hợp lệ + vài dòng lỗi để sẵn |
+| ☐ | **Sản phẩm** → **Tải bảng giá** (`Ctrl+Shift+G`) → điền cột **Đơn giá mới** vài dòng → **Cập nhật giá từ Excel** (`Ctrl+G`). Hoặc dùng `du-lieu-test\excel\5_CapNhatGia_NapThu.xlsx` | Xem trước có cột giá hiện tại / giá mới / chênh lệch (tăng xanh, giảm đỏ); dòng để trống hoặc bằng giá cũ không hiện. Xác nhận Yes → cột Đơn giá đổi ngay |
+| ☐ | **Khuyến mãi** → Thêm chương trình, hình thức *Theo sản phẩm* → **Đọc từ Excel** (`Ctrl+I`) với `6_KM_SanPham_NapThu.xlsx` | 10 dòng hợp lệ, 4 lỗi (SP ngừng bán, mã sai, % > 100, lặp). Xác nhận → 10 SP vào bảng chi tiết; bấm **Lưu** mới ghi CSDL |
+| ☐ | **Khuyến mãi** → hình thức *Voucher* → **Đọc từ Excel** với `7_Voucher_NapThu.xlsx` | 7 mã hợp lệ (chữ thường tự viết hoa), 4 lỗi (dấu cách, trùng `WELCOME10`, lặp, % = 0) |
 | ☐ | **Nhập hàng** (`Ctrl+5`) → Lập phiếu nhập → tải file mẫu chi tiết → điền `SP001`, số lượng `20`, giá `120000` và 1 dòng mã sai → **Đọc từ Excel** | Xem trước báo 1 lỗi. Lưu → tồn kho của SP001 tăng 20 |
 | ☐ | Thử thêm: **Khách hàng**, **Nhà cung cấp** (xuất / nhập / file mẫu); **Hóa đơn**, **Nhân viên**, **Báo cáo thống kê** (xuất) | Đều ra file đúng |
 
@@ -263,3 +268,20 @@ Mở **Khuyến mãi** (`Ctrl+8`). Dữ liệu mẫu:
 | 8. PDF | ☐ |
 | 9. Bàn phím | ☐ |
 | Khuyến mãi 3 loại | ☐ |
+
+---
+
+## Đối chiếu 10 tiêu chí chấm của thầy cô
+
+| # | Tiêu chí | Đồ án đáp ứng ở đâu | Cách kiểm tra nhanh |
+| --- | --- | --- | --- |
+| 1 | CSDL không lủng (vd khách hàng không có hóa đơn) | Dữ liệu mẫu `database\QL_BanThoiTrang_DuLieuMau.sql`: khách hàng nào cũng có hóa đơn (KH017, KH018 có HD00251, HD00252), nhà cung cấp nào cũng có phiếu nhập (NCC04 có PN00007), sản phẩm nào cũng đã nhập và đã bán. 35 khóa ngoại bật, CHECK, UNIQUE trong `QL_BanThoiTrang_v3.sql` | Chạy `du-lieu-test\sql\KiemTra_CSDL_KhongLung.sql`: 12 dòng đều `ĐẠT (OK)`. `CHAY_TEST.bat` cũng chạy và in dòng `CSDL khong lung` |
+| 2 | Kiến trúc 3 lớp | `backend\DTO` (dữ liệu) → `backend\DAL` (SQL, Dapper, `DbHelper`) → `backend\BLL` (nghiệp vụ, kiểm tra) → giao diện `backend\AppAdmin` (WinForms, chỉ gọi BLL) và `backend\WebApi` | Mở `AppAdmin.csproj`: chỉ tham chiếu BLL + DTO, không có câu SQL nào trong AppAdmin |
+| 3 | Main-sub form (tối thiểu hóa đơn + chi tiết hóa đơn) | Màn **Hóa đơn** (`backend\AppAdmin\CacManHinh\BanHangMH.cs`, lớp `HoaDonMH`): chọn hóa đơn ở bảng trên, chi tiết hiện ngay bên phải. Còn có ở Đơn hàng, Phiếu nhập, Đổi trả, Khách hàng, Nhân viên, Khuyến mãi | Yêu cầu 4 ở trên |
+| 4 | Cập nhật số lượng (bán trừ, nhập cộng) | `SanPhamDAL.CapNhatTon` (`backend\DAL\DanhMucDAL.cs`, không cho tồn âm). Bán tại quầy / giao đơn trừ tồn, hủy cộng lại (`backend\BLL\BanHangBLL.cs`); lập phiếu nhập cộng tồn (`backend\BLL\KhoBLL.cs`) | Xem tồn SP ở **Sản phẩm** → lập phiếu nhập 5 cái → tồn +5; bán tại quầy 1 cái → tồn −1; hủy hóa đơn → tồn +1. Test API `05-ban-hang`, `06-kho-doi-tra` |
+| 5 | Tìm kiếm nâng cao | Màn **Tìm kiếm** (`TimKiemMH.cs`): điều kiện >, <, >=, <=, =, chứa; ghép HỢP / GIAO | Yêu cầu 6 ở trên |
+| 6 | Đọc / ghi Excel | `backend\BLL\ExcelBLL.cs`; 7 chỗ đọc Excel, hỏi xác nhận trước khi nạp vào CSDL; file thử ở `du-lieu-test\excel` | Yêu cầu 7 ở trên |
+| 7 | Xuất PDF | `backend\BLL\PdfBLL.cs`: hóa đơn, phiếu nhập, đơn hàng, đổi trả, báo cáo | Yêu cầu 8 ở trên |
+| 8 | Tính tiện dụng | Phím tắt mọi thao tác (`F1` xem bảng phím), F3 đổi chế độ tìm, Ctrl+S lưu; main-sub không cần bấm "Chi tiết"; bảng vừa 1 màn hình; xem trước Excel trước khi nạp; thanh trạng thái ghi dòng code SQL | Yêu cầu 9 ở trên |
+| 9 | Logic nghiệp vụ (chọn sản phẩm trước rồi mới đặt) | Web bán hàng: chưa chọn size thì **Thêm vào giỏ** báo "Vui lòng chọn kích cỡ." (`web-ban-hang\src\pages\ProductDetailPage.tsx`); giỏ trống không thanh toán được (`BanHangBLL`: "Giỏ hàng đang trống"). App Admin: hóa đơn / phiếu nhập chưa có sản phẩm thì không lưu được ("Chưa có sản phẩm nào", `KhuyenMaiBLL.TinhTien`, `KhoBLL`); không bán quá tồn; SP ngừng bán không chọn được khi bán | Web: mở 1 sản phẩm, bấm Thêm vào giỏ khi chưa chọn size. App Admin: Bán tại quầy, bấm Lưu khi chưa thêm dòng nào |
+| 10 | Thống kê tháng / quý / năm; top 10 SP theo quý + 2 biểu đồ; thu, chi, thu − chi 3 năm gần nhất | **5b**: Tổng thu (tổng tiền bán hàng), Tổng chi, Lợi nhuận theo tháng / quý / năm, mặc định **3 năm gần nhất**. **5e**: top 10 sản phẩm theo 4 quý, **biểu đồ 4 quý** + **biểu đồ tổng cộng cả năm**. Code: `ThongKeBLL.cs`, `ThongKeDAL.cs`, `ThongKeMH.cs` | Yêu cầu 5 ở trên |

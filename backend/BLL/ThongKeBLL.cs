@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using DAL;
 using DTO;
 
@@ -76,28 +76,33 @@ public class ThongKeBLL
     }
 
     // ------------------------------------------------------------------ 5b. Thu - chi - loi nhuan theo thang / quy / nam
-    // kieu: THANG | QUY | NAM. nam = null: lay het cac nam
-    public BangThongKeDTO ThuChiLoiNhuan(string kieu, int? nam, string cach)
+    // kieu: THANG | QUY | NAM. nam = null: lay het cac nam. tuNam: chi lay tu nam nay tro di (3 nam gan nhat)
+    public const int SoNamGanNhat = 3;
+    public static int TuNamGanNhat => DateTime.Today.Year - SoNamGanNhat + 1;
+
+    public BangThongKeDTO ThuChiLoiNhuan(string kieu, int? nam, string cach, int? tuNam = null)
     {
         QuyTac.KiemTra(kieu is "THANG" or "QUY" or "NAM", "Kiểu kỳ phải là THANG, QUY hoặc NAM.");
         var tenKieu = kieu switch { "THANG" => "tháng", "QUY" => "quý", _ => "năm" };
-        return Do($"Thu - chi - lợi nhuận theo {tenKieu}" + (nam != null ? $" năm {nam}" : ""), cach, () =>
+        var tieuDe = $"Thu - chi - lợi nhuận theo {tenKieu}"
+                     + (nam != null ? $" năm {nam}" : tuNam != null ? $" · {DateTime.Today.Year - tuNam + 1} năm gần nhất ({tuNam}–{DateTime.Today.Year})" : "");
+        return Do(tieuDe, cach, () =>
         {
             List<(int Nam, int Ky, decimal Tien)> thu, chi;
             if (cach == TaiSuDung)
             {
                 var d = LayDuLieuTho();
-                thu = d.HoaDons.Where(h => nam == null || h.NgayLap.Year == nam)
+                thu = d.HoaDons.Where(h => (nam == null || h.NgayLap.Year == nam) && (tuNam == null || h.NgayLap.Year >= tuNam))
                     .GroupBy(h => (h.NgayLap.Year, Ky(kieu, h.NgayLap)))
                     .Select(g => (g.Key.Year, g.Key.Item2, g.Sum(h => h.TongTien))).ToList();
-                chi = d.KhoanChis.Where(c => nam == null || c.Ngay.Year == nam)
+                chi = d.KhoanChis.Where(c => (nam == null || c.Ngay.Year == nam) && (tuNam == null || c.Ngay.Year >= tuNam))
                     .GroupBy(c => (c.Ngay.Year, Ky(kieu, c.Ngay)))
                     .Select(g => (g.Key.Year, g.Key.Item2, g.Sum(c => c.Tien))).ToList();
             }
             else
             {
-                thu = _dal.ThuTheoKy(kieu, nam).Select(x => (x.Nam, x.Ky, x.Tien)).ToList();
-                chi = _dal.ChiTheoKy(kieu, nam).Select(x => (x.Nam, x.Ky, x.Tien)).ToList();
+                thu = _dal.ThuTheoKy(kieu, nam, tuNam).Select(x => (x.Nam, x.Ky, x.Tien)).ToList();
+                chi = _dal.ChiTheoKy(kieu, nam, tuNam).Select(x => (x.Nam, x.Ky, x.Tien)).ToList();
             }
 
             var cacKy = thu.Select(x => (x.Nam, x.Ky)).Union(chi.Select(x => (x.Nam, x.Ky)))

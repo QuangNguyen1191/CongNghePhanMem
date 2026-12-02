@@ -35,6 +35,9 @@ public class KhuyenMaiBLL
         DbHelper.GiaoDich(tx => _dal.Sua(k, tx));
     }
 
+    // Ma voucher da thuoc chuong trinh KM khac chua (maKm: chuong trinh dang sua, "" neu tao moi)
+    public bool TrungVoucher(string maVoucher, string? maKm) => _dal.TrungVoucher(maVoucher.Trim().ToUpper(), maKm ?? "");
+
     // Ket thuc ngay: KM khong con ap dung tu hom nay. KM da het han tu truoc thi giu nguyen.
     public void KetThuc(string ma)
     {
