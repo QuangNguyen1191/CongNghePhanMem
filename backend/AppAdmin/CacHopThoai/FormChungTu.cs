@@ -100,12 +100,29 @@ public abstract class FormChungTu : Form
 }
 
 // ===================================================================== PHIEU NHAP
-// Lap phieu nhap: chon NCC, them dong (chon SP hoac doc file Excel), PhieuNhapBLL.Lap cong ton kho trong 1 giao dich
+// Lap phieu nhap: chon NCC, them dong (chon SP hoac doc file Excel), PhieuNhapBLL.Lap cong ton kho trong 1 giao dich.
+//   - Moi san pham CHI 1 DONG: them lai SP da co (chon them lan nua / doc Excel trung) thi CONG DON so luong vao dong cu,
+//     khong sinh dong lap, khong bi loi "1 SP co 2 don gia" khi luu.
+//   - Cot "Tồn hiện tại" / "Tồn sau nhập" + tong cuoi form cap nhat NGAY khi go so (chua can bam Enter).
 public sealed class FormLapPhieuNhap : FormChungTu
 {
+    private sealed class DongNhap
+    {
+        public string MaSp { get; set; } = "";
+        public string? TenSp { get; set; }
+        public string? MauSac { get; set; }
+        public string? KichCo { get; set; }
+        public int TonHienTai { get; set; }
+        public int SoLuong { get; set; }
+        public decimal DonGiaNhap { get; set; }
+        public decimal ThanhTien => SoLuong * DonGiaNhap;
+        public int TonSauNhap => TonHienTai + Math.Max(0, SoLuong);
+    }
+
+    private readonly Dictionary<string, SanPhamDTO> _spTheoMa;
     private readonly List<SanPhamDTO> _sanPhams;
     private readonly ComboBox _ncc = GiaoDien.Chon(360);
-    private readonly BindingList<ChiTietPhieuNhapDTO> _dong = new();
+    private readonly BindingList<DongNhap> _dong = new();
     private readonly DataGridView _bang;
     private readonly Label _tong = NhanTong();
     private bool _daNhacNhap;
@@ -113,9 +130,11 @@ public sealed class FormLapPhieuNhap : FormChungTu
     public PhieuNhapDTO? KetQua { get; private set; }
 
     public FormLapPhieuNhap(List<NhaCungCapDTO> nccs, List<SanPhamDTO> sanPhams)
-        : base("Lập phiếu nhập kho", "Lưu phiếu nhập  (Ctrl+S)", new Size(940, 620))
+        : base("Lập phiếu nhập kho", "Lưu phiếu nhập  (Ctrl+S)", new Size(1040, 620))
     {
         _sanPhams = sanPhams;
+        _spTheoMa = sanPhams.GroupBy(s => s.MaSp, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         Muc.Nap(_ncc, nccs.Where(n => n.TrangThai == "HOP_TAC").Select(n => new Muc(n.MaNcc, $"{n.MaNcc} - {n.TenNcc}")));
 
         var hang = GiaoDien.HangNgang();
@@ -131,15 +150,24 @@ public sealed class FormLapPhieuNhap : FormChungTu
         mau.Click += (_, _) => XuatFile.LuuExcel(this, new ExcelBLL().MauChiTietPhieuNhap(), "Mau_ChiTietPhieuNhap");
         var xoa = GiaoDien.NutPhu("Xóa dòng  (Delete)");
         xoa.Click += (_, _) => XoaDong();
-        hang2.Controls.AddRange(new Control[] { them, doc, mau, xoa });
+        hang2.Controls.AddRange(new Control[] { them, doc, mau, xoa,
+            GiaoDien.Nhan("Thêm lại sản phẩm đã có = cộng dồn số lượng vào dòng cũ", mau: GiaoDien.ChuPhu) });
         Tren.Controls.Add(hang);
         Tren.Controls.Add(hang2);
 
-        _bang = BangDong(_dong, ("MaSp", "Mã SP", 80, false, null), ("TenSp", "Tên sản phẩm", 0, false, null),
-            ("MauSac", "Màu", 100, false, null), ("KichCo", "Size", 60, false, null), ("SoLuong", "Số lượng", 90, true, "N0"),
-            ("DonGiaNhap", "Đơn giá nhập", 120, true, "N0"), ("ThanhTien", "Thành tiền", 130, false, "N0"));
-        _bang.CellEndEdit += (_, _) => TinhTong();
+        _bang = BangDong(_dong, ("MaSp", "Mã SP", 75, false, null), ("TenSp", "Tên sản phẩm", 0, false, null),
+            ("MauSac", "Màu", 90, false, null), ("KichCo", "Size", 50, false, null), ("TonHienTai", "Tồn hiện tại", 90, false, "N0"),
+            ("SoLuong", "Số lượng nhập", 105, true, "N0"), ("TonSauNhap", "Tồn sau nhập", 95, false, "N0"),
+            ("DonGiaNhap", "Đơn giá nhập", 115, true, "N0"), ("ThanhTien", "Thành tiền", 120, false, "N0"));
+        _bang.CellValueChanged += (_, _) => TinhTong();
         _bang.UserDeletedRow += (_, _) => TinhTong();
+        // Cap nhat ngay trong luc go (real time): doc so dang go o o Số lượng / Đơn giá, tinh lai ton sau nhap + tong
+        _bang.EditingControlShowing += (_, e) =>
+        {
+            if (e.Control is not TextBox o) return;
+            o.TextChanged -= KhiGo;
+            o.TextChanged += KhiGo;
+        };
         Giua.Controls.Add(_bang);
         Duoi.Controls.Add(_tong);
         TinhTong();
@@ -150,23 +178,53 @@ public sealed class FormLapPhieuNhap : FormChungTu
         };
     }
 
-    private void ThemDong(SanPhamDTO s, int soLuong, decimal donGia)
+    private void KhiGo(object? sender, EventArgs e)
     {
-        var cu = _dong.FirstOrDefault(d => d.MaSp == s.MaSp && d.DonGiaNhap == donGia);
-        if (cu != null) cu.SoLuong += soLuong;
-        else _dong.Add(new ChiTietPhieuNhapDTO { MaSp = s.MaSp, TenSp = s.TenSp, MauSac = s.MauSac, KichCo = s.KichCo, SoLuong = soLuong, DonGiaNhap = donGia });
-        TinhTong();
+        if (sender is not TextBox o || !_bang.IsCurrentCellInEditMode || _bang.CurrentRow?.DataBoundItem is not DongNhap d) return;
+        var cot = _bang.Columns[_bang.CurrentCell.ColumnIndex].DataPropertyName;
+        var chu = o.Text.Replace(".", "").Replace(",", "").Replace(" ", "");
+        if (cot == nameof(DongNhap.SoLuong)) d.SoLuong = int.TryParse(chu, out var n) ? n : 0;
+        else if (cot == nameof(DongNhap.DonGiaNhap)) d.DonGiaNhap = decimal.TryParse(chu, out var g) ? g : 0;
+        else return;
+        // ve lai cac o khac cua dong (ton sau nhap, thanh tien), khong dung toi o dang go
+        foreach (DataGridViewCell c in _bang.CurrentRow.Cells)
+            if (c.ColumnIndex != _bang.CurrentCell.ColumnIndex) _bang.InvalidateCell(c);
+        CapNhatTong();
+    }
+
+    // Cong don: SP da co trong phieu -> cong so luong vao dong cu (giu don gia da nhap; dong cu chua co gia thi lay gia moi).
+    // Tra ve true neu da cong don vao dong cu.
+    private bool ThemDong(string maSp, string? tenSp, string? mauSac, string? kichCo, int soLuong, decimal donGia)
+    {
+        var cu = _dong.FirstOrDefault(d => string.Equals(d.MaSp, maSp, StringComparison.OrdinalIgnoreCase));
+        if (cu != null)
+        {
+            cu.SoLuong += soLuong;
+            if (cu.DonGiaNhap == 0) cu.DonGiaNhap = donGia;
+            return true;
+        }
+        _spTheoMa.TryGetValue(maSp, out var sp);
+        _dong.Add(new DongNhap
+        {
+            MaSp = sp?.MaSp ?? maSp, TenSp = sp?.TenSp ?? tenSp, MauSac = sp?.MauSac ?? mauSac, KichCo = sp?.KichCo ?? kichCo,
+            TonHienTai = sp?.SoLuong ?? 0, SoLuong = soLuong, DonGiaNhap = donGia
+        });
+        return false;
     }
 
     private void ThemSanPham()
     {
         using var f = new FormChonSanPham(_sanPhams, nhieu: true, chiDangBan: false, "Chọn sản phẩm nhập kho");
         if (f.ShowDialog(this) != DialogResult.OK) return;
-        foreach (var s in f.DaChon) ThemDong(s, 1, 0);
-        if (!_daNhacNhap)
+        var congDon = f.DaChon.Count(s => ThemDong(s.MaSp, s.TenSp, s.MauSac, s.KichCo, 1, 0));
+        TinhTong();
+        if (congDon > 0)
+            HopThoai.ThongBao($"{congDon} sản phẩm đã có trong phiếu: đã cộng thêm số lượng vào dòng cũ, không tạo dòng trùng.");
+        else if (!_daNhacNhap)
         {
             _daNhacNhap = true;
-            HopThoai.ThongBao("Nhập số lượng và đơn giá nhập cho các dòng vừa thêm (ô nền vàng: gõ số hoặc F2 để sửa, Enter để xong).");
+            HopThoai.ThongBao("Nhập số lượng và đơn giá nhập cho các dòng vừa thêm (ô nền vàng: gõ số hoặc F2 để sửa, Enter để xong).\n"
+                              + "Cột \"Tồn sau nhập\" và tổng tiền cập nhật ngay khi gõ.");
         }
         _bang.Focus();
     }
@@ -185,22 +243,25 @@ public sealed class FormLapPhieuNhap : FormChungTu
             .Them("Size", c => c.KichCo, 60).So("Số lượng", c => c.SoLuong).Tien("Đơn giá nhập", c => c.DonGiaNhap)
             .Tien("Thành tiền", c => c.ThanhTien), "Thêm vào phiếu");
         if (xem.ShowDialog(this) != DialogResult.OK) return;
-        foreach (var c in kq.HopLe)
-            ThemDong(new SanPhamDTO { MaSp = c.MaSp, TenSp = c.TenSp ?? "", MauSac = c.MauSac, KichCo = c.KichCo }, c.SoLuong, c.DonGiaNhap);
+        var congDon = kq.HopLe.Count(c => ThemDong(c.MaSp, c.TenSp, c.MauSac, c.KichCo, c.SoLuong, c.DonGiaNhap));
+        TinhTong();
+        if (congDon > 0) HopThoai.ThongBao($"{congDon} dòng Excel trùng sản phẩm đã có: đã cộng dồn số lượng, không tạo dòng trùng.");
     }
 
     private void XoaDong()
     {
-        if (_bang.CurrentRow?.DataBoundItem is ChiTietPhieuNhapDTO d) _dong.Remove(d);
+        if (_bang.CurrentRow?.DataBoundItem is DongNhap d) _dong.Remove(d);
         TinhTong();
     }
 
     private void TinhTong()
     {
-        foreach (var d in _dong) d.ThanhTien = d.SoLuong * d.DonGiaNhap;
         _bang.Invalidate();
-        _tong.Text = $"{_dong.Count} dòng · {_dong.Sum(d => d.SoLuong):N0} cái · Tổng tiền nhập: {GiaoDien.Tien(_dong.Sum(d => d.ThanhTien))}";
+        CapNhatTong();
     }
+
+    private void CapNhatTong() =>
+        _tong.Text = $"{_dong.Count} sản phẩm · nhập {_dong.Sum(d => Math.Max(0, d.SoLuong)):N0} cái · Tổng tiền nhập: {GiaoDien.Tien(_dong.Sum(d => d.ThanhTien))}";
 
     protected override bool Luu()
     {
@@ -212,13 +273,24 @@ public sealed class FormLapPhieuNhap : FormChungTu
             HopThoai.Canh("Chọn nhà cung cấp (đang hợp tác)");
             return false;
         }
-        var dongs = _dong.Select(d => new ChiTietPhieuNhapDTO { MaSp = d.MaSp, SoLuong = d.SoLuong, DonGiaNhap = d.DonGiaNhap }).ToList();
-        if (dongs.Count == 0)
+        if (_dong.Count == 0)
         {
             HopThoai.Canh("Phiếu nhập chưa có sản phẩm nào (Insert để thêm, Ctrl+I để đọc từ Excel).");
             return false;
         }
-        if (!HopThoai.Hoi($"Lưu phiếu nhập {dongs.Count} dòng, tổng {GiaoDien.Tien(_dong.Sum(d => d.ThanhTien))}?\nTồn kho sẽ được cộng ngay và không sửa / hủy phiếu được."))
+        // Khong luu dong thua: so luong / don gia phai > 0, chi ro dong sai de sua
+        if (_dong.FirstOrDefault(d => d.SoLuong <= 0 || d.DonGiaNhap <= 0) is { } sai)
+        {
+            HopThoai.Canh($"Dòng {sai.MaSp} - {sai.TenSp}: {(sai.SoLuong <= 0 ? "số lượng nhập" : "đơn giá nhập")} phải lớn hơn 0 "
+                          + "(sửa lại hoặc xóa dòng bằng Delete).");
+            var cot = _bang.Columns.Cast<DataGridViewColumn>()
+                .First(c => c.DataPropertyName == (sai.SoLuong <= 0 ? nameof(DongNhap.SoLuong) : nameof(DongNhap.DonGiaNhap)));
+            _bang.CurrentCell = _bang.Rows[_dong.IndexOf(sai)].Cells[cot.Index];
+            return false;
+        }
+        var dongs = _dong.Select(d => new ChiTietPhieuNhapDTO { MaSp = d.MaSp, SoLuong = d.SoLuong, DonGiaNhap = d.DonGiaNhap }).ToList();
+        if (!HopThoai.Hoi($"Lưu phiếu nhập {dongs.Count} sản phẩm ({dongs.Sum(d => d.SoLuong):N0} cái), tổng {GiaoDien.Tien(_dong.Sum(d => d.ThanhTien))}?\n"
+                          + "Tồn kho sẽ được cộng ngay và không sửa / hủy phiếu được."))
             return false;
         if (!ThaoTac.Chay("Lập phiếu nhập", () => new PhieuNhapBLL().Lap(ncc, Phien.MaNv, dongs), out var p)) return false;
         KetQua = p;

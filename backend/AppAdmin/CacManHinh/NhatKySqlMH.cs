@@ -19,6 +19,7 @@ public sealed class NhatKySqlMH : ManHinh
     };
     private readonly System.Windows.Forms.Timer _dongHo = new() { Interval = 2000 };
     private List<NhatKySqlDTO> _tatCa = new();
+    protected override void BoDuLieuTaiSuDung() => _tatCa = new();   // roi man hinh: bo danh sach tai su dung
 
     public override Control OTim => _tim.O;
 

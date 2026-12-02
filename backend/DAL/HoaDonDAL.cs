@@ -6,11 +6,16 @@ namespace DAL;
 
 public class HoaDonDAL
 {
-    private const string Cot = @"h.*, k.ho_ten AS ten_khach_hang, k.tinh_thanh AS tinh_thanh_khach, n.ho_ten AS ten_nhan_vien, m.ten_km";
+    // ma_voucher: HOA_DON khong luu cot nay -> lay tu don online (DON_DAT_HANG.ma_voucher);
+    // hoa don tai quay dung chuong trinh VOUCHER chi co 1 ma thi lay ma do, co nhieu ma thi de trong (khong doan)
+    private const string Cot = @"h.*, k.ho_ten AS ten_khach_hang, k.tinh_thanh AS tinh_thanh_khach, n.ho_ten AS ten_nhan_vien, m.ten_km,
+        COALESCE(dv.ma_voucher, CASE WHEN m.hinh_thuc = 'VOUCHER' THEN
+            (SELECT CASE WHEN COUNT(*) = 1 THEN MIN(v.ma_voucher) END FROM CT_KM_VOUCHER v WHERE v.ma_km = h.ma_km) END) AS ma_voucher";
     private const string Tu = @"FROM HOA_DON h
         JOIN NHAN_VIEN n ON n.ma_nv = h.ma_nv
         LEFT JOIN KHACH_HANG k ON k.ma_kh = h.ma_kh
-        LEFT JOIN KHUYEN_MAI m ON m.ma_km = h.ma_km";
+        LEFT JOIN KHUYEN_MAI m ON m.ma_km = h.ma_km
+        LEFT JOIN DON_DAT_HANG dv ON dv.ma_don = h.ma_don";
 
     public void Them(HoaDonDTO h, IDbTransaction tx)
     {

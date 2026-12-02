@@ -11,7 +11,8 @@ const TAT_CA: NhomQuyen[] = ['ban-hang', 'don-online', 'kho'];
 
 export function quyenTheoChucVu(p: PhienDangNhap | null): NhomQuyen[] {
   if (!p) return [];
-  if (Array.isArray(p.nhomQuyen)) return p.nhomQuyen;
+  // server co the tra them 'bao-cao-giam-doc' (chi App Admin dung) -> bo qua, web staff chi can 3 nhom tren
+  if (Array.isArray(p.nhomQuyen)) return p.nhomQuyen.filter((q): q is NhomQuyen => (TAT_CA as string[]).includes(q));
   if (p.vaiTro === 'ADMIN') return TAT_CA;
   const cv = boDau(p.chucVu ?? '');
   if (cv.includes('quan ly') || cv.includes('giam doc')) return TAT_CA;

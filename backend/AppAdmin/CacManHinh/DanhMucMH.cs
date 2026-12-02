@@ -93,6 +93,7 @@ public sealed class SanPhamMH : ManHinh
     private readonly KhungChiTiet _chiTiet;
     private readonly HenGio _hen = new();
     private List<SanPhamDTO> _tatCa = new();
+    protected override void BoDuLieuTaiSuDung() => _tatCa = new();   // roi man hinh: bo danh sach tai su dung
     private Dictionary<string, decimal> _giaKm = new();
     private List<LoaiSpDTO> _loais = new();
     private bool _dangNap;
@@ -286,6 +287,7 @@ public sealed class NhaCungCapMH : ManHinh
     private readonly KhungChiTiet _chiTiet;
     private readonly HenGio _hen = new();
     private List<NhaCungCapDTO> _tatCa = new();
+    protected override void BoDuLieuTaiSuDung() => _tatCa = new();   // roi man hinh: bo danh sach tai su dung
 
     public override Control OTim => _tim.O;
 

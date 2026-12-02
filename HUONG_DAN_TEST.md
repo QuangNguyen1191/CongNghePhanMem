@@ -45,6 +45,18 @@ File cấu hình mặc định dùng `Server=localhost`, nhưng máy bạn là `
 
 Mở **SSMS**, chạy `DROP DATABASE QL_BanThoiTrang_HDTest;`, rồi nhờ mình tạo lại, hoặc tự làm: chép 2 file `database\QL_BanThoiTrang_v3.sql`, `database\QL_BanThoiTrang_DuLieuMau.sql`, thay chữ `QL_BanThoiTrang` thành `QL_BanThoiTrang_HDTest` trong 2 bản chép, rồi chạy lần lượt bằng SSMS.
 
+### 0.4b Chạy test tự động mà không làm bẩn dữ liệu demo
+
+Trước đây xUnit, test API và test E2E đều ghi thẳng vào CSDL demo `QL_BanThoiTrang`, nên mỗi lần chạy lại sinh thêm "SP test 123…", "KM SP … sửa", đơn và hóa đơn rác, sản phẩm không có ảnh lẫn vào web và App Admin.
+
+Giờ chạy **`CHAY_TEST.bat`** ở thư mục gốc. Script sẽ:
+
+- tạo lại CSDL riêng `QL_BanThoiTrang_Test` từ dữ liệu mẫu sạch mỗi lần chạy,
+- bật WebApi test ở cổng **5213** và web test ở cổng **5175**, nên WebApi 5212, web 5173/5174 và App Admin đang chạy demo không bị đụng tới,
+- chạy lần lượt kiểm thử CSDL (SQL), xUnit, test API và test E2E, cuối cùng in bảng tổng kết.
+
+CSDL demo `QL_BanThoiTrang` không bị đọc hay ghi gì. Thêm `-BoQuaE2E` nếu muốn bỏ phần test trình duyệt.
+
 ### 0.5 Test đăng nhập (phụ)
 
 | ☐ | Làm | Đạt khi |

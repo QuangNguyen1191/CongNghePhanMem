@@ -199,6 +199,7 @@ public sealed class FormChinh : Form
         }
         if (_hien != mh)
         {
+            _hien?.KhiRoi();
             _vung.SuspendLayout();
             _vung.Controls.Clear();
             _vung.Controls.Add(mh);

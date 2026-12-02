@@ -85,7 +85,19 @@ public abstract class ManHinh : UserControl
         }
     }
 
-    // Man hinh tong hop (vd tong quan) tai lai moi lan quay lai, cac man hinh danh sach giu nguyen (F5 de tai lai)
+    // Form chinh goi khi chuyen sang man hinh khac.
+    // Che do TAI SU DUNG chi song trong luc dang tim / xem tren man hinh nay, KHONG giu suot phien lam viec:
+    // roi man hinh la bo danh sach da tai, quay lai thi tai moi tu CSDL (vd vua nhap hang xong, mo San pham thay ton moi ngay).
+    public void KhiRoi()
+    {
+        _daMo = false;
+        BoDuLieuTaiSuDung();
+    }
+
+    // Man hinh co danh sach dung lai (che do tai su dung) ghi de de xoa danh sach do
+    protected virtual void BoDuLieuTaiSuDung() { }
+
+    // Man hinh tong hop (vd tong quan) tai lai moi lan quay lai (giu lai de man hinh con dung neu can)
     protected virtual bool LamMoiKhiMoLai => false;
 
     // vd "CHO_XAC_NHAN" -> man hinh don hang dat san bo loc
@@ -163,8 +175,12 @@ public sealed class KhungThongTin : TableLayoutPanel
         ResumeLayout();
     }
 
+    // Bao cho KhungChiTiet biet khong con dong nao duoc chon (de dat lai tieu de)
+    public event Action? DaXoa;
+
     public void Xoa(string chu = "Chọn 1 dòng ở danh sách để xem chi tiết")
     {
+        DaXoa?.Invoke();
         Controls.Clear();
         RowStyles.Clear();
         RowCount = 1;
@@ -192,6 +208,8 @@ public sealed class KhungChiTiet : Panel
             e.Graphics.DrawRectangle(but, 0, 0, Width - 1, Height - 1);
         };
         TieuDe = new Label { Text = tieuDe, Dock = DockStyle.Top, Height = 30, Font = GiaoDien.TieuDeNho, AutoEllipsis = true };
+        // Khong con dong nao duoc chon (vd loc ra danh sach rong) -> tieu de ve mac dinh, khong giu ma chung tu cu
+        ThongTin.DaXoa += () => TieuDe.Text = tieuDe;
         HangNut = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(0, 2, 0, 6) };
         // Thu tu tu tren xuong: tieu de, hang nut, BANG CHI TIET (sub), roi moi toi khung thong tin.
         // Bang con len truoc de nhieu dong van thay ngay, khong phai keo xuong duoi khung thong tin.

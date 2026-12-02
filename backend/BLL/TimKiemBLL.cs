@@ -134,7 +134,8 @@ public class TimKiemBLL
             else
             {
                 var p = $"p{i++}";
-                ts.Add(p, toanTu == "LIKE" ? $"%{giaTris[0]}%" : giaTris[0]);
+                // LIKE: % _ [ nguoi dung go duoc hieu dung nghia den, giong Loc...() (string.Contains)
+                ts.Add(p, toanTu == "LIKE" ? DbHelper.MauChua((string)giaTris[0]) : giaTris[0]);
                 phan.Add($"{truong.Sql} {toanTu} @{p}");
             }
         }

@@ -111,6 +111,8 @@ public class HoaDonDTO
     public string? TenNhanVien { get; set; }
     public string? TenKm { get; set; }
     public string? TinhThanhKhach { get; set; }
+    // Ma voucher da dung (chi doc, lay tu don online; ban tai quay lay tu chuong trinh voucher co dung 1 ma)
+    public string? MaVoucher { get; set; }
     public List<ChiTietHoaDonDTO> ChiTiets { get; set; } = new();
 }
 

@@ -101,10 +101,13 @@ public sealed class ThongKeMH : ManHinh
         var bieuDo = GiaoDien.Khung(dem: 6);
         bieuDo.Controls.Add(_bieuDo);
 
-        NoiDung.Controls.Add(BoCuc.ChiaDoi(bang, bieuDo, 55));
+        NoiDung.Controls.Add(BoCuc.ChiaDoi(bang, bieuDo, 60));
         NoiDung.Controls.Add(_khungSoSanh);
         NoiDung.Controls.Add(_thanhChon);
     }
+
+    // Danh sach tai su dung chi dung lai trong luc dang xem bao cao o man hinh nay, roi man hinh la xoa
+    protected override void BoDuLieuTaiSuDung() => ThongKeBLL.XoaBoNhoDem();
 
     private LoaiBaoCao BaoCao => (LoaiBaoCao)(_ds.SelectedItem ?? CacBaoCao[0]);
 
@@ -235,10 +238,23 @@ public sealed class ThongKeMH : ManHinh
             _luoi.Them(bang.Cots[c], d => c < d.GiaTris.Count ? d.GiaTris[c] : null, bang.Cots[c] == "Số hóa đơn" ? 100 : 130, "N0", canPhai: true,
                 mau: d => c < d.GiaTris.Count && d.GiaTris[c] < 0 ? GiaoDien.Do : null);
         }
+        VuaManHinh();
         _luoi.ChuKhiTrong = "Không có dữ liệu trong kỳ đã chọn";
         _luoi.Nap(dongs);
         VeBieuDo(bang, dongs.Where(d => d.Nhan != ThongKeBLL.TongCong).ToList());
         CapNhatLucTai();
+    }
+
+    // Cac cot (Q1..Q4 + Tong, hoac cac nam) co gian theo be rong bang -> vua 1 man hinh, khong phai keo thanh cuon ngang.
+    // Cot ten rong gap ~2 cot so; chu qua dai thi rut gon "..." (re chuot vao o van thay du).
+    private void VuaManHinh()
+    {
+        foreach (DataGridViewColumn c in _luoi.Grid.Columns)
+        {
+            c.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            c.FillWeight = c.Index == 0 ? 190 : 100;
+            c.MinimumWidth = c.Index == 0 ? 110 : 72;
+        }
     }
 
     // Bieu do cot ben phai ve dung cac dong dang hien o bang
@@ -280,8 +296,8 @@ public sealed class ThongKeMH : ManHinh
         var luc = new ThongKeBLL().LucTaiDuLieuTaiSuDung;
         _goiY.SetToolTip(_taiSuDung, luc == null
             ? "Chưa tải danh sách tái sử dụng (lần đầu sẽ chạy 3 câu SQL: hóa đơn, chi tiết, khoản chi)"
-            : $"Danh sách tái sử dụng tải lúc {luc:HH:mm:ss}, dùng lại tối đa {ThongKeBLL.ThoiHanBoNhoDem.TotalMinutes:0} phút "
-              + "hoặc tới khi có hóa đơn / phiếu nhập mới từ app này");
+            : $"Danh sách tái sử dụng tải lúc {luc:HH:mm:ss}, chỉ dùng lại trong lúc đang xem báo cáo ở màn hình này "
+              + "(rời màn hình, quá {ThongKeBLL.ThoiHanBoNhoDem.TotalMinutes:0} phút hoặc có hóa đơn / phiếu nhập mới thì tải lại)");
     }
 
     // Chay ca 2 cach, doi chieu tung o

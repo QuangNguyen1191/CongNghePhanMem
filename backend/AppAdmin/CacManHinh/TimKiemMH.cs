@@ -20,7 +20,12 @@ public sealed class TimKiemMH : ManHinh
             AutoSize = true;
             WrapContents = false;
             Margin = new Padding(0, 0, 0, 2);
-            Xoa.MinimumSize = new Size(32, 30);
+            // nut xoa nho gon (nut phu mac dinh rong toi thieu 84px lam hang dieu kien bi dai)
+            Xoa.AutoSize = false;
+            Xoa.MinimumSize = Size.Empty;
+            Xoa.Size = new Size(34, 28);
+            Xoa.Padding = Padding.Empty;
+            Xoa.Margin = new Padding(0, 2, 8, 0);
             Controls.AddRange(new Control[] { Truong, ToanTu, GiaTri, Xoa, GoiY });
         }
     }
@@ -67,7 +72,7 @@ public sealed class TimKiemMH : ManHinh
     private readonly RadioButton _hoac = new() { Text = "Thỏa ÍT NHẤT 1 (OR - hợp)", AutoSize = true, Margin = new Padding(0, 6, 10, 0) };
     private readonly RadioButton _moi = new() { Text = "Truy vấn mới", AutoSize = true, Checked = true, Margin = new Padding(0, 6, 10, 0) };
     private readonly RadioButton _taiSuDung = new() { Text = "Tái sử dụng danh sách đã tải", AutoSize = true, Margin = new Padding(0, 6, 10, 0) };
-    private readonly FlowLayoutPanel _dieuKien = new() { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+    private readonly FlowLayoutPanel _dieuKien = new() { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.TopDown, WrapContents = false };
     private readonly Label _ketQua = new() { Dock = DockStyle.Top, Height = 44, ForeColor = GiaoDien.ChuPhu };
     private readonly Panel _vungKetQua = new() { Dock = DockStyle.Fill };
     private readonly Luoi<HoaDonDTO> _hd = new();
@@ -76,6 +81,7 @@ public sealed class TimKiemMH : ManHinh
     private readonly ComboBox _tinhA = GiaoDien.Chon(170, goTuDo: true);
     private readonly ComboBox _tinhB = GiaoDien.Chon(170, goTuDo: true);
     private readonly Dictionary<string, object> _daTai = new();
+    private readonly Panel _khungDk = new() { AutoScroll = true, Height = 34 };
 
     public TimKiemMH() : base("Tìm kiếm nâng cao", "Ghép nhiều điều kiện bằng AND (giao) hoặc OR (hợp). Giá trị luôn gửi bằng tham số SQL, tên trường chỉ lấy trong danh sách cho phép.")
     {
@@ -99,9 +105,10 @@ public sealed class TimKiemMH : ManHinh
         hang2.Controls.AddRange(new Control[] { nhomGhep, nhomCach });
 
         _hd.Them("Mã HĐ", h => h.MaHoaDon, 80).Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
-            .Them("Mã NV", h => h.MaNv, 70).Ngay("Ngày lập", h => h.NgayLap).Them("Khách hàng", h => h.TenKhachHang ?? "Khách vãng lai", 160, fill: true)
+            .Them("Mã NV", h => h.MaNv, 70).Tien("Tổng tiền", h => h.TongTien, 110).Them("Voucher", h => h.MaVoucher ?? "", 95)
+            .Tien("Giảm giá", h => h.TienGiam, 90).Ngay("Ngày lập", h => h.NgayLap).Them("Khách hàng", h => h.TenKhachHang ?? "Khách vãng lai", 160, fill: true)
             .Them("Tỉnh", h => h.TinhThanhKhach, 120).Them("Nhân viên", h => h.TenNhanVien, 140).Them("Thanh toán", h => Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), 110)
-            .Tien("Giảm", h => h.TienGiam, 90).Tien("Tổng tiền", h => h.TongTien, 110).TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110);
+            .TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110);
         _hd.MoDong += h => MoManHinh?.Invoke("HoaDon", h.MaHoaDon);
         _kh.Them("Mã KH", k => k.MaKh, 70).Them("Mã TK", k => k.MaTk ?? "Không", 70, mau: k => k.MaTk == null ? GiaoDien.ChuPhu : null).Them("Họ tên", k => k.HoTen, 170, fill: true).Them("SĐT", k => k.Sdt, 105).Them("Email", k => k.Email, 170)
             .Them("Tỉnh / thành", k => k.TinhThanh, 130).TrangThai("Hạng", k => k.HangThanhVien, Nhan.HangThanhVien, 85).So("Điểm", k => k.DiemTichLuy, 70);
@@ -123,15 +130,36 @@ public sealed class TimKiemMH : ManHinh
         var hangHop = GiaoDien.HangNgang();
         hangHop.Controls.AddRange(new Control[] { GiaoDien.Nhan("Tỉnh A"), _tinhA, GiaoDien.Nhan("Tỉnh B"), _tinhB, hop, giao, giao2 });
 
-        var tren = GiaoDien.Khung(DockStyle.Top, 12);
-        tren.AutoSize = true;
-        tren.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        tren.Controls.Add(hangHop);
-        tren.Controls.Add(GiaoDien.TieuDeMuc("Truy vấn hợp / giao viết sẵn (khách hàng)"));
-        tren.Controls.Add(_dieuKien);
-        tren.Controls.Add(GiaoDien.TieuDeMuc("Điều kiện (tối đa 10)"));
-        tren.Controls.Add(hang2);
-        tren.Controls.Add(hang1);
+        // Khung tren: TableLayoutPanel 1 cot, moi hang tu co gian theo noi dung -> them / bot dieu kien, hang nut hop / giao
+        // xuong dong khi cua so hep deu day bang ket qua xuong, khong con bi de len nhau.
+        // Danh sach dieu kien cao toi da ~4 hang, nhieu hon thi cuon trong khung rieng (bang ket qua van du cho).
+        _dieuKien.Dock = DockStyle.None;
+        _khungDk.Controls.Add(_dieuKien);
+        _dieuKien.ControlAdded += (_, _) => CapNhatCaoDieuKien();
+        _dieuKien.ControlRemoved += (_, _) => CapNhatCaoDieuKien();
+        var tren = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1,
+            BackColor = GiaoDien.Trang, Padding = new Padding(12, 8, 12, 8)
+        };
+        tren.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        tren.Paint += (_, e) =>
+        {
+            using var but = new Pen(GiaoDien.Vien);
+            e.Graphics.DrawRectangle(but, 0, 0, tren.Width - 1, tren.Height - 1);
+        };
+        foreach (var c in new Control[]
+                 {
+                     hang1, hang2, GiaoDien.TieuDeMuc("Điều kiện (tối đa 10)"), _khungDk,
+                     GiaoDien.TieuDeMuc("Truy vấn hợp / giao viết sẵn (khách hàng)"), hangHop
+                 })
+        {
+            c.Dock = DockStyle.None;
+            c.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
+            c.Margin = new Padding(0);
+            tren.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tren.Controls.Add(c);
+        }
 
         var duoi = GiaoDien.Khung(dem: 8);
         duoi.Controls.Add(_vungKetQua);
@@ -150,6 +178,9 @@ public sealed class TimKiemMH : ManHinh
         ThemHang();
         HienBang();
     }
+
+    // Tai su dung chi trong lan tim kiem tren man hinh nay: roi man hinh la bo danh sach goc da tai
+    protected override void BoDuLieuTaiSuDung() => _daTai.Clear();
 
     // F5 / lan dau mo man hinh: chi tim khi da co dieu kien
     public override void LamMoi()
@@ -191,6 +222,14 @@ public sealed class TimKiemMH : ManHinh
         CapNhatGoiY();
         _dieuKien.Controls.Add(h);
         return h;
+    }
+
+    // Cao vua so hang dieu kien, toi da 4 hang (hang thu 5 tro di cuon trong khung)
+    private void CapNhatCaoDieuKien()
+    {
+        var cao = _dieuKien.GetPreferredSize(Size.Empty).Height;
+        var hang = _dieuKien.Controls.Count > 0 ? cao / _dieuKien.Controls.Count : 34;
+        _khungDk.Height = Math.Max(34, Math.Min(cao, hang * 4 + 4));
     }
 
     private void ApViDu()

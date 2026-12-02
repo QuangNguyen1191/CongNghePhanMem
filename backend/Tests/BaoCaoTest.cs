@@ -76,6 +76,28 @@ public class TimKiemTest : TestCoSo
         Assert.Equal(moi.Select(h => h.MaHoaDon).OrderBy(x => x), loc.Select(h => h.MaHoaDon).OrderBy(x => x));
     }
 
+    // % _ [ trong tu khoa la ky tu thuong o ca 2 che do (truoc day SQL coi la ky tu dai dien: "HD_00" ra 99 HD, loc ra 0)
+    [Theory]
+    [InlineData("HD_00")]
+    [InlineData("%")]
+    [InlineData("[")]
+    [InlineData("HD000")]
+    public void HoaDon_TuKhoaCoKyTuDacBiet_HaiCachGiongNhau(string tuKhoa)
+    {
+        var dk = Dk(true, ("ma_hoa_don", "LIKE", tuKhoa));
+        var moi = _bll.TimHoaDon(dk).Select(h => h.MaHoaDon).OrderBy(x => x).ToList();
+        var loc = _bll.LocHoaDon(new HoaDonBLL().LayDanhSach(), dk).Select(h => h.MaHoaDon).OrderBy(x => x).ToList();
+        Assert.Equal(moi, loc);
+        Assert.All(moi, ma => Assert.Contains(tuKhoa, ma));
+    }
+
+    [Theory]
+    [InlineData("_")]
+    [InlineData("%")]
+    public void SanPham_TuKhoaCoKyTuDacBiet_KhongPhaiKyTuDaiDien(string tuKhoa) =>
+        Assert.All(new SanPhamBLL().TimKiem(tuKhoa),
+            s => Assert.True(s.TenSp.Contains(tuKhoa) || s.MaSp.Contains(tuKhoa) || (s.MauSac ?? "").Contains(tuKhoa)));
+
     [Fact]
     public void KhachHang_HcmHoacHn_Hop()
     {

@@ -19,6 +19,7 @@ public sealed class KhachHangMH : ManHinh
     private readonly TabControl _tab = new() { Dock = DockStyle.Fill, Font = GiaoDien.Chu, Padding = new Point(14, 5) };
     private readonly HenGio _hen = new();
     private List<KhachHangDTO> _tatCa = new();
+    protected override void BoDuLieuTaiSuDung() => _tatCa = new();   // roi man hinh: bo danh sach tai su dung
 
     public override Control OTim => _tim.O;
 
@@ -53,8 +54,9 @@ public sealed class KhachHangMH : ManHinh
         _don.Them("Mã đơn", d => d.MaDon, 80).Ngay("Ngày đặt", d => d.NgayDat, 120, coGio: true)
             .TrangThai("Trạng thái", d => d.TrangThai, Nhan.TrangThaiDon, 110).Tien("Tổng tiền", d => d.TongTien, 110);
         _don.ChuKhiTrong = "Chưa có đơn đặt hàng";
-        _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).Ngay("Ngày lập", h => h.NgayLap)
-            .TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110).Tien("Tổng tiền", h => h.TongTien, 110);
+        _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).Tien("Tổng tiền", h => h.TongTien, 110).Them("Voucher", h => h.MaVoucher ?? "", 90)
+            .Tien("Giảm giá", h => h.TienGiam, 90).Ngay("Ngày lập", h => h.NgayLap)
+            .TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110);
         _hoaDon.ChuKhiTrong = "Chưa có hóa đơn";
         _gio.Them("Mã SP", c => c.MaSp, 70).Them("Sản phẩm", c => $"{c.TenSp} - {c.MauSac} - {c.KichCo}", 180, fill: true)
             .So("SL", c => c.SoLuong, 50).Tien("Đơn giá", c => c.DonGia, 95).Them("Tồn", c => c.TonKho, 55, "N0", true,
@@ -144,6 +146,12 @@ public sealed class KhachHangMH : ManHinh
         {
             _thongTin.Xoa();
             _ruiRo.Xoa("");
+            // khong con khach nao duoc chon: xoa ca 3 tab con, khong de lai don / hoa don / gio cua khach truoc
+            _don.Nap(Array.Empty<DonDatHangDTO>());
+            _hoaDon.Nap(Array.Empty<HoaDonDTO>());
+            _gio.Nap(Array.Empty<ChiTietGioHangDTO>());
+            _tongGio.Text = "";
+            _xoaGio.Enabled = false;
             return;
         }
         _thongTin.Dat(("Mã KH", k.MaKh, null), ("Họ tên", k.HoTen, null), ("SĐT", k.Sdt + (k.SdtDaXacThuc ? "  ✓ đã xác thực OTP" : ""), null),
@@ -259,6 +267,7 @@ public sealed class NhanVienMH : ManHinh
     private readonly KhungChiTiet _chiTiet;
     private readonly HenGio _hen = new();
     private List<NhanVienDTO> _tatCa = new();
+    protected override void BoDuLieuTaiSuDung() => _tatCa = new();   // roi man hinh: bo danh sach tai su dung
 
     public override Control OTim => _tim.O;
 
@@ -285,8 +294,9 @@ public sealed class NhanVienMH : ManHinh
             .Tien("Lương", n => n.Luong, 105).Them("Tài khoản", n => n.TenDangNhap, 110)
             .TrangThai("Vai trò", n => n.VaiTro, Nhan.VaiTro, 120).TrangThai("Trạng thái", n => n.TrangThai, Nhan.TrangThaiNhanVien, 90);
         _luoi.MoDong += _ => Sua();
-        _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).Ngay("Ngày lập", h => h.NgayLap).Them("Khách", h => h.TenKhachHang ?? "Khách vãng lai", 140, fill: true)
-            .Tien("Tổng tiền", h => h.TongTien, 110);
+        _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
+            .Tien("Tổng tiền", h => h.TongTien, 110).Them("Voucher", h => h.MaVoucher ?? "", 90).Tien("Giảm giá", h => h.TienGiam, 90)
+            .Ngay("Ngày lập", h => h.NgayLap).Them("Khách", h => h.TenKhachHang ?? "Khách vãng lai", 140, fill: true);
         _hoaDon.ChuKhiTrong = "Chưa lập hóa đơn nào";
         _chiTiet = new KhungChiTiet("Chi tiết nhân viên", _hoaDon.Grid, "Hóa đơn do nhân viên lập");
 
@@ -397,6 +407,7 @@ public sealed class TaiKhoanMH : ManHinh
     private readonly Luoi<TaiKhoanDTO> _luoi = new() { Khoa = t => t.MaTk };
     private readonly Button _khoa;
     private List<TaiKhoanDTO> _tatCa = new();
+    protected override void BoDuLieuTaiSuDung() => _tatCa = new();   // roi man hinh: bo danh sach tai su dung
     // Ho so nhan vien / khach hang tai san 1 lan cung danh sach tai khoan: re chuot xem nhanh 0 cau SQL
     private Dictionary<string, NhanVienDTO> _nvTheoMa = new();
     private Dictionary<string, KhachHangDTO> _khTheoMa = new();

@@ -27,13 +27,14 @@ public sealed class FormKhuyenMai : FormNhap
     private readonly CheckBox _coToiDa = new() { Text = "Giới hạn", AutoSize = true, Checked = true, Margin = new Padding(0, 6, 6, 0) };
     private readonly NumericUpDown _toiDa = GiaoDien.So(100_000_000);
 
-    public FormKhuyenMai(KhuyenMaiDTO? km, List<SanPhamDTO> sanPhams)
+    // hinhThucMacDinh: tab dang mo o man hinh khuyen mai (them moi tu tab nao thi chon san hinh thuc do)
+    public FormKhuyenMai(KhuyenMaiDTO? km, List<SanPhamDTO> sanPhams, string? hinhThucMacDinh = null)
         : base(km == null ? "Thêm chương trình khuyến mãi" : $"Sửa khuyến mãi {km.MaKm}", 660)
     {
         _cu = km;
         _sanPhams = sanPhams;
         _spTheoMa = sanPhams.ToDictionary(s => s.MaSp);
-        Muc.Nap(_hinhThuc, Nhan.CacMuc(Nhan.HinhThucKm, null), km?.HinhThuc ?? "VOUCHER");
+        Muc.Nap(_hinhThuc, Nhan.CacMuc(Nhan.HinhThucKm, null), km?.HinhThuc ?? hinhThucMacDinh ?? "VOUCHER");
         var phanTramHang = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0) };
         phanTramHang.Controls.Add(_coPhanTram);
         phanTramHang.Controls.Add(_phanTram);

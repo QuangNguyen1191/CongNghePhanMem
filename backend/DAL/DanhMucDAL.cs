@@ -46,7 +46,7 @@ public class SanPhamDAL
               AND (@maLoaiSp IS NULL OR s.ma_loai_sp = @maLoaiSp)
               AND (@chiDangBan = 0 OR s.trang_thai = 'DANG_BAN')
             ORDER BY s.ten_sp, s.mau_sac, s.kich_co",
-            new { mau = "%" + tuKhoa + "%", maLoaiSp, chiDangBan });
+            new { mau = DbHelper.MauChua(tuKhoa), maLoaiSp, chiDangBan });
 
     public SanPhamDTO? LayTheoMa(string ma, IDbTransaction? tx = null) =>
         DbHelper.QueryFirstOrDefault<SanPhamDTO>(

@@ -96,6 +96,11 @@ public static partial class DbHelper
         return tienTo + (so + 1).ToString(new string('0', soChuSo));
     }
 
+    // Mau LIKE "chua chuoi": SQL Server coi % _ [ la ky tu dai dien, boc trong [] de so khop dung ky tu nguoi dung go
+    // (cho ket qua giong che do tai su dung loc bang string.Contains)
+    public static string MauChua(string tuKhoa) =>
+        "%" + tuKhoa.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%";
+
     [GeneratedRegex("^[A-Za-z_]+$")]
     private static partial Regex TenHopLe();
 
