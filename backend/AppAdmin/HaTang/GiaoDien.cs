@@ -28,12 +28,13 @@ public static class GiaoDien
     // Mau cot bieu do: xanh la + vang (thay den + xam cu cho de phan biet), do cho loi nhuan
     public static readonly Color CotXanhLa = Color.FromArgb(0x2E, 0x9E, 0x4F);
     public static readonly Color CotVang = Color.FromArgb(0xF2, 0xB7, 0x05);
+    public static readonly Color CotTim = Color.FromArgb(0x7C, 0x3A, 0xED);
 
     // Bang mau cho bieu do (moi chuoi so lieu 1 mau, luon kem chu trong chu thich).
-    // 4 mau dau (Q1..Q4) khac han nhau ve sac do: xanh la, vang, do, xanh duong.
+    // 5 mau dau khac han nhau ve sac do: xanh la, vang, do, xanh duong, tim (5e: top 5 san pham, moi SP 1 mau).
     public static readonly Color[] BangMau =
     {
-        CotXanhLa, CotVang, Do, XanhDuong, Color.FromArgb(0x7C, 0x3A, 0xED), Color.FromArgb(0x0E, 0x94, 0x9B),
+        CotXanhLa, CotVang, Do, XanhDuong, CotTim, Color.FromArgb(0x0E, 0x94, 0x9B),
         Color.FromArgb(0xE8, 0x6A, 0x10), Color.FromArgb(0x8B, 0x5E, 0x34)
     };
 

@@ -271,7 +271,7 @@ public sealed class ThongKeMH : ManHinh
     private void VeBieuDo(BangThongKeDTO bang, List<DongThongKeDTO> dongs)
     {
         _bieuDo.TieuDe = _tieuDe.Text;
-        _bieuDoTong.Visible = BaoCao.Ma == "5e" && dongs.Count > 0;
+        _bieuDoTong.Visible = BaoCao.Ma is "5c" or "5d" or "5e" && dongs.Count > 0;
         if (dongs.Count == 0)
         {
             _bieuDo.ChuKhiTrong = "Không có dữ liệu";
@@ -294,21 +294,34 @@ public sealed class ThongKeMH : ManHinh
             });
             return;
         }
-        // bang xoay (doi tuong x ky): moi ky 1 mau. Bang da sap giam theo tong.
-        // 5e (san pham x quy): TOP 10 san pham, 2 bieu do: tren = 4 quy (moi SP 4 cot), duoi = tong ca nam (moi SP 1 cot)
-        var top = BaoCao.Ma == "5e" ? dongs.Take(SoDongGon).ToList() : dongs;
-        var soKy = bang.Cots.Count - 1;
-        if (BaoCao.Ma == "5e")
+        // bang xoay (5c nhan vien x nam, 5d khach hang x quy / nam, 5e san pham x quy). Bang da sap giam theo tong.
+        var nam = Muc.Lay(_nam) is { } n && BaoCao.Ma is "5d" or "5e" ? n : null;
+        var (doiTuong, ky, tong) = BaoCao.Ma switch
         {
-            var nam = Muc.Lay(_nam) is { } n ? $" năm {n}" : "";
-            _bieuDo.TieuDe = $"Top {top.Count} sản phẩm doanh thu cao nhất{nam} · theo 4 quý";
-            _bieuDoTong.TieuDe = $"Top {top.Count} sản phẩm · tổng cộng cả năm{nam.Replace(" năm", "")}";
-            _bieuDoTong.Dat(top.Select(d => d.Nhan).ToList(),
-                new List<BieuDoCot.Chuoi> { new("Tổng cả năm", GiaoDien.CotXanhLa, top.Select(d => d.GiaTris[soKy]).ToList()) });
-        }
-        _bieuDo.Dat(top.Select(d => d.Nhan).ToList(),
-            Enumerable.Range(0, soKy).Select(k => new BieuDoCot.Chuoi(bang.Cots[k], GiaoDien.BangMau[k % GiaoDien.BangMau.Length],
-                top.Select(d => d.GiaTris[k]).ToList())).ToList());
+            "5c" => ("nhân viên", "theo năm", "tổng các năm"),
+            "5d" => ("khách hàng", nam != null ? $"năm {nam} · theo quý" : "theo năm", nam != null ? $"tổng cả năm {nam}" : "tổng các năm"),
+            _ => ("sản phẩm", $"năm {nam} · theo quý", $"tổng cả năm {nam}")
+        };
+        VeBieuDoXoay(bang, dongs.Take(SoDoiTuongBieuDo).ToList(), doiTuong, ky, tong);
+    }
+
+    // Bang xoay: bang ben trai van top 10; 2 bieu do ve TOP 5 doi tuong, moi doi tuong 1 mau co dinh
+    // (xanh la, vang, do, xanh duong, tim):
+    //   tren: truc ngang la cac ky (Quy 1..4 hoac cac nam), moi ky 5 cot (5 doi tuong)
+    //   duoi: tong cong, moi doi tuong 1 cot cung mau voi bieu do tren
+    private const int SoDoiTuongBieuDo = 5;
+
+    private void VeBieuDoXoay(BangThongKeDTO bang, List<DongThongKeDTO> top, string doiTuong, string ky, string tong)
+    {
+        var soKy = bang.Cots.Count - 1;   // cot cuoi la Tong cong
+        var mau = top.Select((_, i) => GiaoDien.BangMau[i % GiaoDien.BangMau.Length]).ToList();
+        _bieuDo.TieuDe = $"Top {top.Count} {doiTuong} doanh thu cao nhất · {ky}";
+        _bieuDo.Dat(bang.Cots.Take(soKy).ToList(),
+            top.Select((d, i) => new BieuDoCot.Chuoi(d.Nhan, mau[i], d.GiaTris.Take(soKy).ToList())).ToList());
+        _bieuDoTong.TieuDe = $"Top {top.Count} {doiTuong} · {tong}";
+        _bieuDoTong.MauTheoNhom = mau;
+        _bieuDoTong.Dat(top.Select(d => d.Nhan).ToList(),
+            new List<BieuDoCot.Chuoi> { new("Tổng cộng", GiaoDien.CotXanhLa, top.Select(d => d.GiaTris[soKy]).ToList()) });
     }
 
     private void CapNhatLucTai()
