@@ -1,7 +1,7 @@
 import { DeleteOutlined, DownloadOutlined, FileExcelOutlined, PlusOutlined, PrinterOutlined, UploadOutlined } from '@ant-design/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App as AntApp, Button, DatePicker, InputNumber, Modal, Select, Skeleton, Table, Upload } from 'antd';
-import dayjs, { type Dayjs } from 'dayjs';
+import type { Dayjs } from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, get, post, taiFile } from '../api/client';
@@ -16,7 +16,7 @@ export default function NhapHangPage() {
   const [params, setParams] = useSearchParams();
   const dangChon = params.get('ma');
   const [moLap, setMoLap] = useState(params.get('lap') === '1');
-  const [khoang, setKhoang] = useState<[Dayjs, Dayjs] | null>([dayjs().subtract(90, 'day'), dayjs()]);
+  const [khoang, setKhoang] = useState<[Dayjs, Dayjs] | null>(null);
   const [maNcc, setMaNcc] = useState('');
   const ncc = useQuery({ queryKey: ['ncc'], queryFn: () => get<NhaCungCap[]>('/api/nha-cung-cap'), staleTime: 5 * 60_000 });
   const query = { tuNgay: khoang ? ngayIso(khoang[0]) : undefined, denNgay: khoang ? ngayIso(khoang[1]) : undefined };

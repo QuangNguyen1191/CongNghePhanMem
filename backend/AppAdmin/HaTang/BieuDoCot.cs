@@ -116,7 +116,7 @@ public sealed class BieuDoCot : Control
         {
             var rongDau = nhans.Max(n => TextRenderer.MeasureText(n.Ma ?? n.Ten.Split(' ')[0], ChuMa).Width);
             buocNhan = Math.Max(1, (int)Math.Ceiling((rongDau + 6) / rongNhom));
-            soDongTen = !coMa ? (buocNhan > 1 ? 1 : 2) : buocNhan > 1 ? 0 : rongNhan >= 110 ? 2 : rongNhan >= 44 ? 1 : 0;
+            soDongTen = !coMa ? (buocNhan > 1 ? 1 : 2) : buocNhan > 1 ? 0 : rongNhan >= 80 ? 2 : rongNhan >= 44 ? 1 : 0;
         }
         // Ma / ten khong vua 1 nhom nhung vua 2 nhom: xep so le 2 hang (nhom chan hang tren, nhom le hang duoi) de KHONG mat nhan nao
         var soLe = !laThoiGian && buocNhan == 2;
@@ -219,7 +219,7 @@ public sealed class BieuDoCot : Control
             if (soDong > 0)
             {
                 var vungTen = new Rectangle(xGhi + 2, y, rongGhi - 4, soDong * Font.Height + 1);
-                var co = TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding
+                var co = TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.TextBoxControl
                          | (soDong > 1 ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine);
                 TextRenderer.DrawText(g, ten, ma != null ? Font : ChuMa, vungTen, ma != null ? GiaoDien.ChuPhu : GiaoDien.ChuChinh, co);
             }

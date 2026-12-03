@@ -358,12 +358,13 @@ public sealed class HoaDonMH : ManHinh
             return;
         }
         _chiTiet.TieuDe.Text = $"Hóa đơn {h.MaHoaDon}";
-        _chiTiet.ThongTin.Dat(("Ngày lập", GiaoDien.NgayVn(h.NgayLap), null), ("Khách hàng", h.MaKh == null ? "Khách vãng lai" : $"{h.MaKh} - {h.TenKhachHang}", null),
-            ("Nhân viên lập", $"{h.MaNv} - {h.TenNhanVien}", null), ("Nguồn", h.MaDon == null ? "Bán tại quầy" : $"Đơn online {h.MaDon}", null),
-            ("Thanh toán", Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), null),
-            ("Khuyến mãi", h.MaKm == null ? "Không" : $"{h.MaKm} {h.TenKm} · giảm {GiaoDien.Tien(h.TienGiam)}", null),
+        _chiTiet.ThongTin.Dat(("Tổng tiền", GiaoDien.Tien(h.TongTien), null),
+            ("Ngày lập", GiaoDien.NgayVn(h.NgayLap), null), ("Khách hàng", h.MaKh == null ? "Khách vãng lai" : $"{h.MaKh} - {h.TenKhachHang}", null),
+            ("Nhân viên lập", $"{h.MaNv} - {h.TenNhanVien}", null),
             ("Voucher", h.MaVoucher ?? "Không", null),
-            ("Tổng tiền", GiaoDien.Tien(h.TongTien), null),
+            ("Khuyến mãi", h.MaKm == null ? "Không" : $"{h.MaKm} {h.TenKm} · giảm {GiaoDien.Tien(h.TienGiam)}", null),
+            ("Nguồn", h.MaDon == null ? "Bán tại quầy" : $"Đơn online {h.MaDon}", null),
+            ("Thanh toán", Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), null),
             ("Trạng thái", Nhan.Ten(Nhan.TrangThaiHoaDon, h.TrangThai), Nhan.Mau(Nhan.TrangThaiHoaDon, h.TrangThai)));
         var ma = h.MaHoaDon;
         // Yeu cau 4: bam 1 dong -> chi 1 cau SQL lay chi tiet

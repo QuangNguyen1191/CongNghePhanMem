@@ -330,7 +330,7 @@ public sealed class ThongKeMH : ManHinh
         _goiY.SetToolTip(_taiSuDung, luc == null
             ? "Chưa tải danh sách tái sử dụng (lần đầu sẽ chạy 3 câu SQL: hóa đơn, chi tiết, khoản chi)"
             : $"Danh sách tái sử dụng tải lúc {luc:HH:mm:ss}, chỉ dùng lại trong lúc đang xem báo cáo ở màn hình này "
-              + "(rời màn hình, quá {ThongKeBLL.ThoiHanBoNhoDem.TotalMinutes:0} phút hoặc có hóa đơn / phiếu nhập mới thì tải lại)");
+              + $"(rời màn hình, quá {ThongKeBLL.ThoiHanBoNhoDem.TotalMinutes:0} phút hoặc có hóa đơn / phiếu nhập mới thì tải lại)");
     }
 
     // Chay ca 2 cach, doi chieu tung o

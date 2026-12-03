@@ -19,7 +19,7 @@ export default function HoaDonPage() {
   const { message } = AntApp.useApp();
   const [params, setParams] = useSearchParams();
   const dangChon = params.get('ma');
-  const [khoang, setKhoang] = useState<[Dayjs, Dayjs] | null>([dayjs().subtract(30, 'day'), dayjs()]);
+  const [khoang, setKhoang] = useState<[Dayjs, Dayjs] | null>(null);
   const [trangThai, setTrangThai] = useState('');
   const [cuaToi, setCuaToi] = useState(false);
   const [tuKhoa, setTuKhoa] = useState('');
