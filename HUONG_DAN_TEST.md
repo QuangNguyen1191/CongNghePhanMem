@@ -57,8 +57,6 @@ Giờ chạy **`CHAY_TEST.bat`** ở thư mục gốc. Script sẽ:
 
 CSDL demo `QL_BanThoiTrang` không bị đọc hay ghi gì. Thêm `-BoQuaE2E` nếu muốn bỏ phần test trình duyệt.
 
-Chỉ kiểm tra **10 yêu cầu đồ án** bằng Playwright (khoảng 1 phút): `powershell -ExecutionPolicy Bypass -File CHAY_TEST.ps1 -ChiDoAn`. Test nằm ở `api-tests/yeu-cau-do-an/10-yeu-cau.spec.ts`, ảnh chụp xem trong `api-tests/playwright-report/index.html`.
-
 ### 0.5 Test đăng nhập (phụ)
 
 | ☐ | Làm | Đạt khi |
@@ -145,7 +143,7 @@ Dữ liệu mẫu có hóa đơn các năm **2024, 2025, 2026**.
 | --- | --- | --- |
 | ☐ | Nhìn bố cục màn hình | Chọn loại báo cáo, tham số, cách tính nằm **chung 1 hàng ngang** ở trên. Bảng bên **trái**, **biểu đồ cột bên phải**; kéo được vạch chia ở giữa |
 | ☐ | 5e năm 2025, đăng nhập `giamdoc` (nhiều hơn 10 sản phẩm) | Tiêu đề ghi `· top 10`, bảng hiện 10 sản phẩm doanh thu cao nhất + Tổng cộng. Dòng thông tin ghi `hiện 10/<tổng> dòng · Tổng cộng tính trên tất cả` |
-| ☐ | Bấm **Xem tất cả** (`Ctrl+T`) | Hiện đủ mọi dòng, nút đổi thành **Thu gọn top 10**. Biểu đồ cũng vẽ đủ (riêng 5c, 5d, 5e luôn vẽ top 5) |
+| ☐ | Bấm **Xem tất cả** (`Ctrl+T`) | Hiện đủ mọi dòng, nút đổi thành **Thu gọn top 10**. Biểu đồ cũng vẽ đủ |
 | ☐ | 5b theo tháng, "3 năm gần nhất" | Mặc định hiện **12 kỳ gần nhất** (theo quý thì vừa đủ 12 quý của 3 năm); **Xem tất cả** hiện đủ 36 tháng |
 | ☐ | 5c (chỉ 6 nhân viên) | Nút **Xem tất cả vẫn bấm được**. Bấm thì nút đổi thành "Thu gọn top 10" và ngược lại; bảng vẫn hiện đủ 6 nhân viên ở cả 2 chế độ (dòng thông tin ghi `hiện 6/6 dòng`) |
 | ☐ | Rê chuột lên cột của biểu đồ | Hiện giá trị của cột đó |

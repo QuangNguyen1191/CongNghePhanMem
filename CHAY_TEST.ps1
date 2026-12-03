@@ -13,9 +13,7 @@
 #  Chay:  powershell -ExecutionPolicy Bypass -File CHAY_TEST.ps1            (tat ca)
 #         powershell -ExecutionPolicy Bypass -File CHAY_TEST.ps1 -BoQuaE2E  (bo test trinh duyet)
 # ======================================================================
-#         powershell -ExecutionPolicy Bypass -File CHAY_TEST.ps1 -ChiDoAn  (chi kiem tra 10 yeu cau do an bang Playwright)
-param([switch]$BoQuaE2E, [switch]$BoQuaApi, [switch]$BoQuaXUnit, [switch]$ChiDoAn)
-if ($ChiDoAn) { $BoQuaE2E = $BoQuaApi = $BoQuaXUnit = $true }
+param([switch]$BoQuaE2E, [switch]$BoQuaApi, [switch]$BoQuaXUnit)
 
 # Continue: lenh ngoai (sqlcmd, dotnet, npx) ghi stderr khong lam dung script; loi kiem tra bang $LASTEXITCODE
 $ErrorActionPreference = 'Continue'
@@ -86,7 +84,7 @@ if (-not $BoQuaXUnit) {
 
 # ---- 5. WebApi test o cong rieng
 $api = $null
-if ($ChiDoAn -or -not ($BoQuaApi -and $BoQuaE2E)) {
+if (-not ($BoQuaApi -and $BoQuaE2E)) {
     Buoc "5. Bat WebApi test o cong $congApi (CSDL $csdl)"
     $thuMucApi = Get-ChildItem -Directory (Join-Path $art 'bin\WebApi') | Select-Object -First 1
     $env:ASPNETCORE_ENVIRONMENT = 'Development'
@@ -95,7 +93,6 @@ if ($ChiDoAn -or -not ($BoQuaApi -and $BoQuaE2E)) {
     $env:Cors__CacNguon__0 = 'http://localhost:5173'
     $env:Cors__CacNguon__1 = 'http://localhost:5174'
     $env:Cors__CacNguon__2 = "http://localhost:$congWeb"
-    $env:Cors__CacNguon__3 = 'http://localhost:5176'   # web staff test (kiem tra 10 yeu cau do an)
     $api = Start-Process dotnet -ArgumentList "`"$($thuMucApi.FullName)\WebApi.dll`"" -WorkingDirectory $thuMucApi.FullName `
         -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $tam 'webapi.log') -RedirectStandardError (Join-Path $tam 'webapi.err')
     $san = $false
@@ -130,16 +127,6 @@ try {
         Pop-Location
         Write-Host $e.Substring([Math]::Max(0, $e.Length - 1500))
         $ketQua['Test E2E'] = (($e -split "`n" | Where-Object { $_ -match '^\s*\d+ (passed|failed|skipped|flaky)' }) -join ', ').Trim()
-    }
-
-    # ---- 8. 10 yeu cau do an: can CSDL vua tao (yeu cau 1 xet du lieu mau) nen chay rieng, khong chung voi cac test khac
-    if ($ChiDoAn) {
-        Buoc '8. 10 yeu cau do an (Playwright)'
-        Push-Location (Join-Path $goc 'api-tests')
-        $d = npx playwright test -c playwright.do-an.config.ts 2>&1 | Out-String
-        Pop-Location
-        Write-Host $d
-        $ketQua['10 yeu cau do an'] = (($d -split "`r?`n" | Where-Object { $_ -match '^\s*\d+ (passed|failed|skipped|flaky|did not run)' }) -join ', ').Trim()
     }
 }
 finally {
