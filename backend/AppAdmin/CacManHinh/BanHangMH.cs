@@ -277,11 +277,10 @@ public sealed class HoaDonMH : ManHinh
         foreach (var n in new[] { _tu, _den }) n.ValueChanged += (_, _) => Loc();
         _trangThai.SelectedIndexChanged += (_, _) => Loc();
 
-        // Thu tu cot: ma hoa don (HD, don) -> 4 cot tien (thanh tien, da giam, phai tra, chua tra) -> Voucher -> Ma NV, Ma KH -> phan con lai
+        // Thu tu cot: ma hoa don (HD, don) -> Ngay lap -> 4 cot tien (thanh tien, da giam, phai tra, chua tra) -> Voucher -> Ma NV, Ma KH -> phan con lai
         _luoi.Them("Mã HĐ", h => h.MaHoaDon, 80).Them("Mã đơn", h => h.MaDon ?? "Tại quầy", 80, mau: h => h.MaDon == null ? GiaoDien.ChuPhu : null)
-            .CotTien().Them("Voucher", h => h.MaVoucher ?? "", 95)
+            .Ngay("Ngày lập", h => h.NgayLap, 90).CotTien().Them("Voucher", h => h.MaVoucher ?? "", 95)
             .Them("Mã NV", h => h.MaNv, 70).Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
-            .Ngay("Ngày lập", h => h.NgayLap, 90)
             .Them("Khách hàng", h => h.TenKhachHang ?? "Khách vãng lai", 150, fill: true, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
             .Them("Nhân viên", h => h.TenNhanVien, 130)
             .Them("Thanh toán", h => Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), 105)

@@ -4,6 +4,7 @@
 //
 //   dotnet run --project du-lieu-test/TaoDuLieuTest -- [may_chu] [ten_csdl]
 //   mac dinh: localhost  QL_BanThoiTrang
+//   chi them khuyen mai (40 chuong trinh moi hinh thuc):  ... -- localhost QL_BanThoiTrang khuyen-mai [so_moi_loai]
 //
 // Thu tu: khuyen mai (5 hinh thuc, co KET_HOP) -> nha cung cap -> SKU moi (size moi cua mau co san, dung lai anh)
 //   -> phieu nhap -> khach hang -> hoa don tai quay -> doi tra -> don online (du trang thai) -> huy don + hoan tien
@@ -89,6 +90,70 @@ List<CtKmVoucherDTO> Vouchers(int n) => Enumerable.Range(0, n).Select(_ => new C
     MaVoucher = $"{Chon(new[] { "XUAN", "HE", "THU", "DONG", "VIP", "SALE", "BAN", "MOI" })}{lo}{++soVoucher:00}",
     PhanTramGiamGia = Chon(new[] { 5m, 8m, 10m, 12m, 15m })
 }).ToList();
+
+// ---------------------------------------------------------------------------------------------------------------
+// Che do CHI THEM KHUYEN MAI:  dotnet run --project du-lieu-test/TaoDuLieuTest -- localhost QL_BanThoiTrang khuyen-mai [so_moi_loai]
+// Moi hinh thuc (SP, hoa don, voucher, ket hop, thanh vien moi) them so_moi_loai chuong trinh (mac dinh 40),
+// chia deu dang chay / sap dien ra / da ket thuc. Chuong trinh dang chay uu tien giam cac SKU chua duoc giam (SKU moi nhat truoc),
+// nen SKU vua them cung co gia khuyen mai tren web.
+// Thanh vien moi chi co sap dien ra / da ket thuc: he thong chi ap 1 uu dai thanh vien moi dang chay (muc % cao nhat),
+// them chuong trinh dang chay se thay uu dai dang dung tren web.
+if (args.Length > 2 && args[2] == "khuyen-mai")
+{
+    var moiLoai = args.Length > 3 && int.TryParse(args[3], out var soNhap) ? soNhap : 40;
+    var chuaGiam = new Queue<string>(DbHelper.Query<string>(@"SELECT s.ma_sp FROM SAN_PHAM s
+        WHERE s.trang_thai = 'DANG_BAN' AND s.so_luong > 0
+          AND NOT EXISTS (SELECT 1 FROM CT_KM_SAN_PHAM c JOIN KHUYEN_MAI k ON k.ma_km = c.ma_km
+                          WHERE c.ma_sp = s.ma_sp AND @h BETWEEN k.ngay_bd AND k.ngay_kt)
+        ORDER BY LEN(s.ma_sp) DESC, s.ma_sp DESC", new { h = homNay }));
+    // n SP giam gia; chuong trinh dang chay lay truoc tu hang doi SKU chua giam, thieu thi chon ngau nhien
+    List<CtKmSanPhamDTO> SpGiamUuTien(int n, bool dangChay)
+    {
+        var ma = new List<string>();
+        while (dangChay && ma.Count < n && chuaGiam.Count > 0) ma.Add(chuaGiam.Dequeue());
+        foreach (var s in spBan.OrderBy(_ => r.Next())) { if (ma.Count >= n) break; if (!ma.Contains(s.MaSp)) ma.Add(s.MaSp); }
+        return ma.Select(m => new CtKmSanPhamDTO { MaSp = m, PhanTramGiamGia = Chon(new[] { 5m, 10m, 15m, 20m, 25m, 30m }) }).ToList();
+    }
+    var hinhThucs = new[] { "SAN_PHAM", "HOA_DON", "VOUCHER", "KET_HOP", "THANH_VIEN_MOI" };
+    var tinhTrang = new[] { "đang chạy", "sắp diễn ra", "đã kết thúc" };
+    Console.WriteLine($"Thêm {moiLoai} chương trình khuyến mãi cho mỗi hình thức");
+    foreach (var hinhThuc in hinhThucs)
+    {
+        var dem = new int[3];
+        Lam($"Khuyến mãi {hinhThuc}", moiLoai, i =>
+        {
+            // ky: 1 = dang chay, 2 = sap toi, 0 = da ket thuc (thanh vien moi: chi 2 hoac 0)
+            var ky = hinhThuc == "THANH_VIEN_MOI" ? (i % 2 == 0 ? 2 : 0) : new[] { 1, 2, 0 }[i % 3];
+            var (bd, kt) = Ky(ky);
+            var dangChay = ky == 1;
+            var k = new KhuyenMaiDTO { TenKm = $"{Chon(tenKm)} {bd:MM/yyyy}", HinhThuc = hinhThuc, NgayBd = bd, NgayKt = kt };
+            switch (hinhThuc)
+            {
+                case "SAN_PHAM": k.SanPhams = SpGiamUuTien(r.Next(3, 7), dangChay); break;
+                case "HOA_DON": k.MucHoaDons = MucHd(); break;
+                case "VOUCHER": k.Vouchers = Vouchers(r.Next(1, 4)); break;
+                case "KET_HOP":
+                    // du 3 loai, hoac 2 trong 3 de thu ca truong hop thieu 1 loai
+                    var bo = i % 4;
+                    if (bo != 1) k.SanPhams = SpGiamUuTien(r.Next(2, 5), dangChay);
+                    if (bo != 2) k.MucHoaDons = MucHd();
+                    if (bo != 3) k.Vouchers = Vouchers(r.Next(1, 3));
+                    break;
+                default:
+                    k.ThanhVienMoi = new CtKmThanhVienMoiDTO { SoDonDau = r.Next(1, 6), PhanTramGiamGia = Chon(new[] { 5m, 8m, 10m, 15m }), GiamToiDa = Chon(new[] { 50_000m, 100_000m, 150_000m }) };
+                    break;
+            }
+            kmBll.Them(k);
+            dem[ky == 1 ? 0 : ky == 2 ? 1 : 2]++;
+            return true;
+        });
+        Console.WriteLine($"      {string.Join(", ", dem.Select((d, j) => $"{d} {tinhTrang[j]}").Where(s => !s.StartsWith("0 ")))}");
+    }
+    Console.WriteLine();
+    Console.WriteLine($"Xong: {ketQua.Sum(k => k.Dat)} chương trình đạt, {ketQua.Sum(k => k.Loi)} bị quy tắc nghiệp vụ chặn.");
+    foreach (var l in loiMau) Console.WriteLine("  - " + l);
+    return;
+}
 
 Lam("Khuyến mãi (5 hình thức)", 50, i =>
 {

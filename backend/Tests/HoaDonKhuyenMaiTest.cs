@@ -84,3 +84,31 @@ public class KhuyenMaiKetHopTest : TestCoSo
         Assert.Contains("ít nhất 2", e.Message);
     }
 }
+
+// 12/2026: sinh ma vuot qua so chu so toi thieu (KM99 -> KM100 -> KM101). Truoc day chi doc ma dung do dai
+// nen sau KM100 lai sinh KM100 -> trung khoa chinh, khong them duoc khuyen mai thu 101.
+public class SinhMaTest : TestCoSo
+{
+    private sealed class HuyGiaoDich : Exception { }
+
+    [Fact]
+    public void SinhMa_VuotQuaSoChuSo_KhongTrung()
+    {
+        string? ma99 = null, ma101 = null;
+        try
+        {
+            DAL.DbHelper.GiaoDich(tx =>
+            {
+                // chen tam LSP99 roi LSP100 (rollback cuoi test, khong de lai du lieu)
+                DAL.DbHelper.Execute("INSERT INTO LOAI_SP (ma_loai_sp, ten_loai_sp) VALUES ('LSP99', N'Thu sinh ma 99')", null, tx);
+                ma99 = DAL.DbHelper.SinhMa("LOAI_SP", "ma_loai_sp", "LSP", 2, tx);
+                DAL.DbHelper.Execute("INSERT INTO LOAI_SP (ma_loai_sp, ten_loai_sp) VALUES ('LSP100', N'Thu sinh ma 100')", null, tx);
+                ma101 = DAL.DbHelper.SinhMa("LOAI_SP", "ma_loai_sp", "LSP", 2, tx);
+                throw new HuyGiaoDich();
+            });
+        }
+        catch (HuyGiaoDich) { }
+        Assert.Equal("LSP100", ma99);
+        Assert.Equal("LSP101", ma101);
+    }
+}

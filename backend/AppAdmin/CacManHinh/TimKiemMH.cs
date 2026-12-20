@@ -104,9 +104,9 @@ public sealed class TimKiemMH : ManHinh
         var hang2 = GiaoDien.HangNgang();
         hang2.Controls.AddRange(new Control[] { nhomGhep, nhomCach });
 
-        _hd.Them("Mã HĐ", h => h.MaHoaDon, 80).CotTien().Them("Voucher", h => h.MaVoucher ?? "", 95)
+        _hd.Them("Mã HĐ", h => h.MaHoaDon, 80).Ngay("Ngày lập", h => h.NgayLap).CotTien().Them("Voucher", h => h.MaVoucher ?? "", 95)
             .Them("Mã NV", h => h.MaNv, 70).Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
-            .Ngay("Ngày lập", h => h.NgayLap).Them("Khách hàng", h => h.TenKhachHang ?? "Khách vãng lai", 160, fill: true)
+            .Them("Khách hàng", h => h.TenKhachHang ?? "Khách vãng lai", 160, fill: true)
             .Them("Tỉnh", h => h.TinhThanhKhach, 120).Them("Nhân viên", h => h.TenNhanVien, 140).Them("Thanh toán", h => Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), 110)
             .TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110);
         _hd.MoDong += h => MoManHinh?.Invoke("HoaDon", h.MaHoaDon);

@@ -85,13 +85,16 @@ public static partial class DbHelper
     public static void GiaoDich(Action<IDbTransaction> lam) => GiaoDich<bool>(tx => { lam(tx); return true; });
 
     // Sinh ma tiep theo: HD00199 -> HD00200. Khoa bang (UPDLOCK, HOLDLOCK) nen 2 nguoi lap cung luc khong trung ma.
+    // soChuSo la so chu so TOI THIEU: vuot qua thi ma dai them (KM99 -> KM100 -> KM101), nen lay ma co phan so lon nhat
+    // theo do dai roi theo chu (khong lay MAX chuoi: 'KM99' > 'KM100' theo thu tu chu).
     public static string SinhMa(string bang, string cot, string tienTo, int soChuSo, IDbTransaction tx)
     {
         if (!TenHopLe().IsMatch(bang) || !TenHopLe().IsMatch(cot) || !TenHopLe().IsMatch(tienTo))
             throw new ArgumentException("Ten bang / cot / tien to khong hop le");
-        var sql = $"SELECT MAX({cot}) FROM {bang} WITH (UPDLOCK, HOLDLOCK) " +
-                  $"WHERE {cot} LIKE @mau AND LEN({cot}) = @doDai";
-        var maCuoi = ExecuteScalar<string?>(sql, new { mau = tienTo + "%", doDai = tienTo.Length + soChuSo }, tx);
+        var sql = $"SELECT TOP 1 {cot} FROM {bang} WITH (UPDLOCK, HOLDLOCK) " +
+                  $"WHERE {cot} LIKE @mau AND LEN({cot}) >= @doDai AND SUBSTRING({cot}, @batDau, 50) NOT LIKE '%[^0-9]%' " +
+                  $"ORDER BY LEN({cot}) DESC, {cot} DESC";
+        var maCuoi = ExecuteScalar<string?>(sql, new { mau = tienTo + "%", doDai = tienTo.Length + soChuSo, batDau = tienTo.Length + 1 }, tx);
         var so = maCuoi == null ? 0 : int.Parse(maCuoi[tienTo.Length..]);
         return tienTo + (so + 1).ToString(new string('0', soChuSo));
     }
