@@ -54,8 +54,8 @@ public sealed class KhachHangMH : ManHinh
         _don.Them("Mã đơn", d => d.MaDon, 80).Tien("Tổng tiền", d => d.TongTien, 110).Ngay("Ngày đặt", d => d.NgayDat, 120, coGio: true)
             .TrangThai("Trạng thái", d => d.TrangThai, Nhan.TrangThaiDon, 110);
         _don.ChuKhiTrong = "Chưa có đơn đặt hàng";
-        _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).Tien("Tổng tiền", h => h.TongTien, 110).Them("Voucher", h => h.MaVoucher ?? "", 90)
-            .Tien("Giảm giá", h => h.TienGiam, 90).Ngay("Ngày lập", h => h.NgayLap)
+        _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).CotTien().Them("Voucher", h => h.MaVoucher ?? "", 90)
+            .Ngay("Ngày lập", h => h.NgayLap)
             .TrangThai("Trạng thái", h => h.TrangThai, Nhan.TrangThaiHoaDon, 110);
         _hoaDon.ChuKhiTrong = "Chưa có hóa đơn";
         _gio.Them("Mã SP", c => c.MaSp, 70).Tien("Đơn giá", c => c.DonGia, 95).So("SL", c => c.SoLuong, 50)
@@ -299,8 +299,8 @@ public sealed class NhanVienMH : ManHinh
             .Them("Tài khoản", n => n.TenDangNhap, 110)
             .TrangThai("Vai trò", n => n.VaiTro, Nhan.VaiTro, 120).TrangThai("Trạng thái", n => n.TrangThai, Nhan.TrangThaiNhanVien, 90);
         _luoi.MoDong += _ => Sua();
-        _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
-            .Tien("Tổng tiền", h => h.TongTien, 110).Them("Voucher", h => h.MaVoucher ?? "", 90).Tien("Giảm giá", h => h.TienGiam, 90)
+        _hoaDon.Them("Mã HĐ", h => h.MaHoaDon, 80).CotTien().Them("Voucher", h => h.MaVoucher ?? "", 90)
+            .Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
             .Ngay("Ngày lập", h => h.NgayLap).Them("Khách", h => h.TenKhachHang ?? "Khách vãng lai", 140, fill: true);
         _hoaDon.ChuKhiTrong = "Chưa lập hóa đơn nào";
         _chiTiet = new KhungChiTiet("Chi tiết nhân viên", _hoaDon.Grid, "Hóa đơn do nhân viên lập");

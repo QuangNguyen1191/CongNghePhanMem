@@ -114,6 +114,12 @@ public class HoaDonDTO
     // Ma voucher da dung (chi doc, lay tu don online; ban tai quay lay tu chuong trinh voucher co dung 1 ma)
     public string? MaVoucher { get; set; }
     public List<ChiTietHoaDonDTO> ChiTiets { get; set; } = new();
+
+    // Tien tinh san cho man hinh (chi doc, khong luu CSDL):
+    //   ThanhTienGoc = tien hang truoc khi giam (tong_tien + tien_giam); TongTien = so tien phai tra (da giam, da ap ma)
+    //   ConChuaTra   = so tien khach chua thanh toan: bang TongTien khi hoa don con CHO_THANH_TOAN (COD chua giao), 0 khi da tra / da huy
+    public decimal ThanhTienGoc => TongTien + TienGiam;
+    public decimal ConChuaTra => TrangThai == "CHO_THANH_TOAN" ? TongTien : 0;
 }
 
 public class ChiTietHoaDonDTO

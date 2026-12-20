@@ -27,7 +27,7 @@ export type GiaKhuyenMai = Record<string, number>;
 export interface KhuyenMai {
   maKm: string;
   tenKm: string;
-  hinhThuc: 'SAN_PHAM' | 'HOA_DON' | 'VOUCHER';
+  hinhThuc: 'SAN_PHAM' | 'HOA_DON' | 'VOUCHER' | 'THANH_VIEN_MOI' | 'KET_HOP';
   phanTramGiamGia?: number | null;
   ngayBd: string;
   ngayKt: string;

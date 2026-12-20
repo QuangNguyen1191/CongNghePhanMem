@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tao them ~50 ban ghi cho moi chuc nang bang chinh cac ham BLL (dung quy tac nghiep vu: tru kho, tinh KM, doi tra...) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\backend\BLL\BLL.csproj" />
+    <ProjectReference Include="..\..\backend\DTO\DTO.csproj" />
+    <ProjectReference Include="..\..\backend\DAL\DAL.csproj" />
+  </ItemGroup>
+</Project>

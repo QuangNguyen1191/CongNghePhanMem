@@ -85,11 +85,17 @@ export default function HoaDonPage() {
           </div>
         }
         cot={[
-          { title: 'Mã HĐ', dataIndex: 'maHoaDon', width: 92, render: (v, h) => <span><b>{v}</b>{h.maDon && <div style={{ fontSize: 11, color: '#737373' }}>Đơn {h.maDon}</div>}</span> },
-          { title: 'Ngày', dataIndex: 'ngayLap', width: 92, render: ngay },
+          {
+            title: 'Mã HĐ', dataIndex: 'maHoaDon', width: 96,
+            render: (v, h) => <span><b>{v}</b><div style={{ fontSize: 11, color: '#737373' }}>{h.maDon ? `Đơn ${h.maDon}` : 'Tại quầy'} · {ngay(h.ngayLap)}</div></span>,
+          },
+          // 4 cot tien ngay sau ma hoa don: thanh tien (truoc giam) -> da giam -> phai tra -> con chua tra
+          { title: 'Thành tiền', dataIndex: 'thanhTienGoc', width: 96, align: 'right', className: 'so', render: tien },
+          { title: 'Đã giảm', dataIndex: 'tienGiam', width: 84, align: 'right', className: 'so', render: (v: number) => <span style={{ color: v > 0 ? '#1f7a3d' : '#a3a3a3' }}>{tien(v)}</span> },
+          { title: 'Phải trả', dataIndex: 'tongTien', width: 96, align: 'right', className: 'so', render: (v: number) => <b>{tien(v)}</b> },
+          { title: 'Chưa trả', dataIndex: 'conChuaTra', width: 88, align: 'right', className: 'so', render: (v: number) => <span style={{ color: v > 0 ? '#E50012' : '#a3a3a3' }}>{tien(v)}</span> },
           { title: 'Khách', ellipsis: true, render: (_, h) => h.tenKhachHang ?? <span style={{ color: '#737373' }}>Khách lẻ</span> },
           { title: 'Trạng thái', dataIndex: 'trangThai', width: 124, render: (v) => <The bang={TRANG_THAI_HD} ma={v} /> },
-          { title: 'Tổng', dataIndex: 'tongTien', width: 104, align: 'right', className: 'so', render: tien },
         ]}
         chiTiet={dangChon ? <ChiTiet key={dangChon} hd={loc.find((h) => h.maHoaDon === dangChon)} ma={dangChon} /> : <ChuaChon />}
       />
@@ -167,6 +173,8 @@ function ChiTiet({ ma, hd: hdDs }: { ma: string; hd?: HoaDon }) {
           {hd.tienGiam > 0 && (<><span>Giảm giá</span><span style={{ textAlign: 'right' }}>−{tien(hd.tienGiam)}</span></>)}
           <span className="lon">Tổng cộng</span>
           <span className="lon" style={{ textAlign: 'right' }}>{tien(hd.tongTien)}</span>
+          <span>Còn chưa trả</span>
+          <span style={{ textAlign: 'right', color: hd.conChuaTra > 0 ? '#E50012' : undefined }}>{tien(hd.conChuaTra)}</span>
         </div>
       </div>
     </>

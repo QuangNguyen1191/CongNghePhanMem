@@ -2,7 +2,7 @@ using AppAdmin.CacHopThoai;
 
 namespace AppAdmin.CacManHinh;
 
-// Khuyen mai chia 3 tab rieng biet: THEO SAN PHAM / THEO HOA DON / VOUCHER.
+// Khuyen mai chia 4 tab rieng biet: THEO SAN PHAM / THEO HOA DON / VOUCHER / KET HOP (1 chuong trinh ap dung ca 3 loai).
 // Moi tab la 1 main-sub rieng: danh sach chuong trinh cua hinh thuc do (main) + bang chi tiet dung kieu cua hinh thuc do
 // (sub, chon 1 dong chi chay 1 lan lay chi tiet):
 //   San pham : tung SKU duoc giam, gia goc -> gia sau giam
@@ -13,6 +13,7 @@ public sealed class KhuyenMaiMH : ManHinh
     private sealed record DongSp(string MaSp, string TenSp, string? Mau, string? Size, decimal? GiaGoc, decimal PhanTram, decimal? GiaSauGiam);
     private sealed record DongMuc(string ApDung, string DieuKien, decimal PhanTram, decimal? ToiDa);
     private sealed record DongVoucher(string MaVoucher, decimal PhanTram, string ChuongTrinh);
+    private sealed record DongKetHop(string Loai, string Ma, decimal PhanTram, string ChiTiet);
 
     // Phan chung cua 1 tab (khong phu thuoc kieu dong chi tiet)
     private interface ITab
@@ -58,7 +59,7 @@ public sealed class KhuyenMaiMH : ManHinh
     private bool _dangNap;
 
     public KhuyenMaiMH() : base("Khuyến mãi",
-        "3 tab riêng: theo sản phẩm, theo hóa đơn, voucher (Alt+1..3). Không cộng dồn: hệ thống chọn mức có lợi nhất cho khách.")
+        "4 tab: theo sản phẩm, theo hóa đơn, voucher, kết hợp cả 3 (Alt+1..4). Không cộng dồn trên tổng hóa đơn: hệ thống chọn mức có lợi nhất cho khách.")
     {
         Nut("Thêm chương trình", Keys.Control | Keys.N, Them, chinh: true);
         Nut("Sửa", Keys.F2, Sua);
@@ -85,6 +86,10 @@ public sealed class KhuyenMaiMH : ManHinh
                 .Select(v => new DongVoucher(v.MaVoucher, v.PhanTramGiamGia, km.TenKm))), coHinhThuc: false, t => t.Ct
             .Them("Mã voucher", d => d.MaVoucher, 150).Them("% giảm", d => d.PhanTram, 70, "0.##", canPhai: true)
             .Them("Thuộc chương trình", d => d.ChuongTrinh, 200, fill: true));
+        // ---- tab 4: ket hop (1 chuong trinh ap dung ca 3 loai: SP giam gia + muc hoa don + voucher)
+        ThemTab(new Tab<DongKetHop>("Kết hợp", new[] { "KET_HOP" }, "Áp dụng: sản phẩm, mức hóa đơn và voucher", TachKetHop), coHinhThuc: false, t => t.Ct
+            .Them("Áp dụng", d => d.Loai, 95).Them("Mã / mức", d => d.Ma, 130).Them("% giảm", d => d.PhanTram, 75, "0.##", canPhai: true)
+            .Them("Chi tiết", d => d.ChiTiet, 200, fill: true));
 
         for (var i = 0; i < _cacTab.Count; i++)
         {
@@ -178,6 +183,17 @@ public sealed class KhuyenMaiMH : ManHinh
             .Select(m => new DongMuc("Tổng hóa đơn", $"Tạm tính từ {GiaoDien.Tien(m.MucApDungHoaDon)}", m.PhanTramGiamGia, null)).ToList();
         if (km.ThanhVienMoi is { } tv)
             ds.Add(new DongMuc("Thành viên mới", $"{tv.SoDonDau} đơn đầu đặt bằng tài khoản", tv.PhanTramGiamGia, tv.GiamToiDa));
+        return ds;
+    }
+
+    // Tab ket hop: gop 3 loai dong (san pham, muc hoa don, voucher) vao 1 bang
+    private IEnumerable<DongKetHop> TachKetHop(KhuyenMaiDTO km)
+    {
+        var ds = TachSanPham(km).Select(s => new DongKetHop("Sản phẩm", s.MaSp, s.PhanTram,
+            $"{s.TenSp} {s.Mau} {s.Size}".Trim() + (s.GiaSauGiam is { } g ? $" · {GiaoDien.Tien(s.GiaGoc)} → {GiaoDien.Tien(g)}" : ""))).ToList();
+        ds.AddRange(km.MucHoaDons.OrderBy(m => m.MucApDungHoaDon).Select(m =>
+            new DongKetHop("Hóa đơn", $"Từ {GiaoDien.Tien(m.MucApDungHoaDon)}", m.PhanTramGiamGia, "Giảm trên tổng hóa đơn đạt mức")));
+        ds.AddRange(km.Vouchers.Select(v => new DongKetHop("Voucher", v.MaVoucher, v.PhanTramGiamGia, "Khách nhập mã khi thanh toán")));
         return ds;
     }
 

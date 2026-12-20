@@ -154,6 +154,9 @@ export interface HoaDon {
   tenNhanVien?: string | null;
   tenKm?: string | null;
   chiTiets: ChiTietHoaDon[];
+  // tinh san o server (HoaDonDTO): tien truoc giam, va so tien con chua thanh toan
+  thanhTienGoc: number;
+  conChuaTra: number;
 }
 
 export interface DongHang {

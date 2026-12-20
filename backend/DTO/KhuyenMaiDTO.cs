@@ -5,7 +5,7 @@ public class KhuyenMaiDTO
 {
     public string MaKm { get; set; } = "";
     public string TenKm { get; set; } = "";
-    public string HinhThuc { get; set; } = "";     // SAN_PHAM | HOA_DON | VOUCHER | THANH_VIEN_MOI (v3)
+    public string HinhThuc { get; set; } = "";     // SAN_PHAM | HOA_DON | VOUCHER | THANH_VIEN_MOI (v3) | KET_HOP (ca 3 loai)
     public decimal? PhanTramGiamGia { get; set; }
     public DateTime NgayBd { get; set; }
     public DateTime NgayKt { get; set; }

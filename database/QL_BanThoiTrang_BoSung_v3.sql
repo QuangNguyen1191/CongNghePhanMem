@@ -66,12 +66,13 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_DON_nguon' AND object_
 GO
 
 /* ------------- 4. KHUYEN_MAI: hinh thuc THANH_VIEN_MOI --------------- */
+-- KET_HOP (12/2026): 1 chuong trinh ap dung ca 3 loai (SP giam gia + muc hoa don + voucher)
 IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_KM_hinh_thuc'
-           AND definition NOT LIKE '%THANH_VIEN_MOI%')
+           AND definition NOT LIKE '%KET_HOP%')
     ALTER TABLE KHUYEN_MAI DROP CONSTRAINT CK_KM_hinh_thuc;
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_KM_hinh_thuc')
     ALTER TABLE KHUYEN_MAI ADD CONSTRAINT CK_KM_hinh_thuc
-        CHECK (hinh_thuc IN ('SAN_PHAM', 'HOA_DON', 'VOUCHER', 'THANH_VIEN_MOI'));
+        CHECK (hinh_thuc IN ('SAN_PHAM', 'HOA_DON', 'VOUCHER', 'THANH_VIEN_MOI', 'KET_HOP'));
 GO
 
 IF OBJECT_ID('CT_KM_THANH_VIEN_MOI') IS NULL

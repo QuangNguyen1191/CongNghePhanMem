@@ -277,10 +277,10 @@ public sealed class HoaDonMH : ManHinh
         foreach (var n in new[] { _tu, _den }) n.ValueChanged += (_, _) => Loc();
         _trangThai.SelectedIndexChanged += (_, _) => Loc();
 
-        // Thu tu cot: cac ma (HD, don, KH, NV) -> Tong tien -> Voucher -> Giam gia -> phan con lai
+        // Thu tu cot: ma hoa don (HD, don) -> 4 cot tien (thanh tien, da giam, phai tra, chua tra) -> Voucher -> Ma NV, Ma KH -> phan con lai
         _luoi.Them("Mã HĐ", h => h.MaHoaDon, 80).Them("Mã đơn", h => h.MaDon ?? "Tại quầy", 80, mau: h => h.MaDon == null ? GiaoDien.ChuPhu : null)
-            .Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null).Them("Mã NV", h => h.MaNv, 70)
-            .Tien("Tổng tiền", h => h.TongTien, 105).Them("Voucher", h => h.MaVoucher ?? "", 95).Tien("Giảm giá", h => h.TienGiam, 90)
+            .CotTien().Them("Voucher", h => h.MaVoucher ?? "", 95)
+            .Them("Mã NV", h => h.MaNv, 70).Them("Mã KH", h => h.MaKh ?? "Vãng lai", 72, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
             .Ngay("Ngày lập", h => h.NgayLap, 90)
             .Them("Khách hàng", h => h.TenKhachHang ?? "Khách vãng lai", 150, fill: true, mau: h => h.MaKh == null ? GiaoDien.ChuPhu : null)
             .Them("Nhân viên", h => h.TenNhanVien, 130)
@@ -363,7 +363,10 @@ public sealed class HoaDonMH : ManHinh
             ("Thanh toán", Nhan.Ten(Nhan.PhuongThuc, h.PhuongThucTt), null),
             ("Khuyến mãi", h.MaKm == null ? "Không" : $"{h.MaKm} {h.TenKm} · giảm {GiaoDien.Tien(h.TienGiam)}", null),
             ("Voucher", h.MaVoucher ?? "Không", null),
-            ("Tổng tiền", GiaoDien.Tien(h.TongTien), null),
+            ("Thành tiền", GiaoDien.Tien(h.ThanhTienGoc), null),
+            ("Đã giảm", GiaoDien.Tien(h.TienGiam), h.TienGiam > 0 ? GiaoDien.XanhLa : null),
+            ("Phải trả", GiaoDien.Tien(h.TongTien), null),
+            ("Chưa trả", GiaoDien.Tien(h.ConChuaTra), h.ConChuaTra > 0 ? GiaoDien.Do : null),
             ("Trạng thái", Nhan.Ten(Nhan.TrangThaiHoaDon, h.TrangThai), Nhan.Mau(Nhan.TrangThaiHoaDon, h.TrangThai)));
         var ma = h.MaHoaDon;
         // Yeu cau 4: bam 1 dong -> chi 1 cau SQL lay chi tiet

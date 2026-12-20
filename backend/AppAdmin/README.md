@@ -43,7 +43,7 @@ AppAdmin/
 | --- | --- |
 | Tổng quan | Ô số liệu: đơn chờ xác nhận, khách xin hủy, đổi trả chờ duyệt, chờ hoàn tiền, SP tồn thấp, doanh thu hôm nay / tháng, KM đang chạy (bấm để mở danh sách đã lọc sẵn); biểu đồ thu - chi - lợi nhuận theo tháng |
 | Đơn đặt hàng | Lọc trạng thái / nguồn (tài khoản, vãng lai) / ngày; xác nhận, từ chối, giao, hoàn tất, hủy (kèm lý do, cảnh báo bom hàng), duyệt / từ chối xin hủy; độ tin cậy SĐT; in PDF |
-| Hóa đơn | Main-sub; tìm 2 chế độ; lập hóa đơn tại quầy (tìm khách theo SĐT, voucher, tiền thối); hủy HĐ tại quầy; lập đổi trả từ HĐ; PDF, Excel |
+| Hóa đơn | Main-sub; ngay sau mã HĐ / mã đơn là 4 cột tiền: Thành tiền (trước giảm), Đã giảm, Phải trả, Chưa trả (còn phải thu khi HĐ chờ thanh toán), rồi mới tới Voucher, Mã NV, Mã KH; tìm 2 chế độ; lập hóa đơn tại quầy (tìm khách theo SĐT, voucher, tiền thối); hủy HĐ tại quầy; lập đổi trả từ HĐ; PDF, Excel |
 | Đổi trả | Duyệt, từ chối, nhận hàng & hoàn tất; lập phiếu tại quầy (chọn dòng HĐ, đổi sang biến thể cùng mẫu), hoàn tất ngay; PDF |
 | Hoàn tiền | Phiếu chờ hoàn (tổng tiền), đánh dấu đã hoàn kèm ghi chú đối soát, mở đơn liên quan |
 | Sản phẩm & tồn kho | Tìm 2 chế độ, lọc loại / trạng thái / tồn thấp; thêm 1 SKU hoặc 1 mẫu nhiều size × màu; sửa; ngừng / mở bán; giá KM hôm nay; biến thể cùng mẫu; Excel xuất / nhập / mẫu |
@@ -53,7 +53,7 @@ AppAdmin/
 | Khách hàng & giỏ hàng | Tìm 2 chế độ (SĐT / mã / tên), lọc hạng, có / không tài khoản; thêm khách tại quầy, sửa, chỉnh hạng điểm; tab Thông tin + độ tin cậy SĐT, Đơn hàng, Hóa đơn, Giỏ hàng (xem / xóa giỏ); Excel |
 | Nhân viên | Thêm kèm tài khoản, sửa, cho nghỉ việc (khóa tài khoản), đặt lại mật khẩu, hóa đơn và doanh số của nhân viên, Excel |
 | Tài khoản | Lọc vai trò / trạng thái, khóa / mở khóa, đặt lại mật khẩu (hiện mật khẩu tạm có nút sao chép) |
-| Khuyến mãi | 4 hình thức; lọc hình thức / tình trạng; thêm, sửa (bảng chi tiết sửa trực tiếp), kết thúc ngay |
+| Khuyến mãi | 4 tab: theo sản phẩm, theo hóa đơn (kèm thành viên mới), voucher, kết hợp (1 chương trình có cả SP giảm giá + mức hóa đơn + voucher, nhập ở 3 tab con); lọc tình trạng; thêm, sửa (bảng chi tiết sửa trực tiếp), kết thúc ngay |
 | Báo cáo thống kê | 5a-5e, tham số theo từng báo cáo, 2 cách tính, so sánh 2 cách, bảng + biểu đồ, Excel / PDF |
 | Tìm kiếm nâng cao | Hóa đơn / khách hàng / sản phẩm, tối đa 10 điều kiện, AND / OR, 2 cách chạy, ví dụ có sẵn, 3 truy vấn UNION / INTERSECT, xuất Excel kết quả |
 | Nhật ký SQL | 100-500 câu gần nhất kèm vị trí trong DAL, lọc, gom theo vị trí (số lần, tổng ms), xem câu đầy đủ + tham số, bật / tắt ghi, tự làm mới |

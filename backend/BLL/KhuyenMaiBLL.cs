@@ -51,31 +51,51 @@ public class KhuyenMaiBLL
         QuyTac.KiemTra(k.TenKm.Length > 0, "Vui lòng nhập tên chương trình");
         QuyTac.KiemTra(k.NgayKt.Date >= k.NgayBd.Date, "Ngày kết thúc phải sau ngày bắt đầu");
         QuyTac.KiemTra(k.PhanTramGiamGia is null or >= 0 and <= 100, "Phần trăm giảm phải từ 0 đến 100");
+        void KiemSanPham()
+        {
+            foreach (var c in k.SanPhams)
+            {
+                QuyTac.KiemTra(_spDal.LayTheoMa(c.MaSp) != null, $"Sản phẩm {c.MaSp} không tồn tại");
+                QuyTac.KiemTra(c.PhanTramGiamGia is > 0 and <= 100, "Phần trăm giảm phải từ 0 đến 100");
+            }
+            QuyTac.KiemTra(k.SanPhams.Select(c => c.MaSp).Distinct().Count() == k.SanPhams.Count, "Sản phẩm bị lặp");
+        }
+        void KiemMucHoaDon() =>
+            QuyTac.KiemTra(k.MucHoaDons.All(m => m.MucApDungHoaDon >= 0 && m.PhanTramGiamGia is > 0 and <= 100),
+                "Mức áp dụng hoặc phần trăm giảm không hợp lệ");
+        void KiemVoucher()
+        {
+            foreach (var v in k.Vouchers)
+            {
+                v.MaVoucher = v.MaVoucher.Trim().ToUpper();
+                QuyTac.KiemTra(v.MaVoucher.Length > 0, "Mã voucher không được trống");
+                QuyTac.KiemTra(!_dal.TrungVoucher(v.MaVoucher, k.MaKm ?? ""), $"Mã voucher {v.MaVoucher} đã tồn tại");
+                QuyTac.KiemTra(v.PhanTramGiamGia is > 0 and <= 100, "Phần trăm giảm phải từ 0 đến 100");
+            }
+            QuyTac.KiemTra(k.Vouchers.Select(v => v.MaVoucher).Distinct().Count() == k.Vouchers.Count, "Mã voucher bị lặp");
+        }
         switch (k.HinhThuc)
         {
             case "SAN_PHAM":
                 QuyTac.KiemTra(k.SanPhams.Count > 0, "Chọn ít nhất 1 sản phẩm được giảm giá");
-                foreach (var c in k.SanPhams)
-                {
-                    QuyTac.KiemTra(_spDal.LayTheoMa(c.MaSp) != null, $"Sản phẩm {c.MaSp} không tồn tại");
-                    QuyTac.KiemTra(c.PhanTramGiamGia is > 0 and <= 100, "Phần trăm giảm phải từ 0 đến 100");
-                }
-                QuyTac.KiemTra(k.SanPhams.Select(c => c.MaSp).Distinct().Count() == k.SanPhams.Count, "Sản phẩm bị lặp");
+                KiemSanPham();
                 break;
             case "HOA_DON":
                 QuyTac.KiemTra(k.MucHoaDons.Count > 0, "Nhập ít nhất 1 mức áp dụng hóa đơn");
-                QuyTac.KiemTra(k.MucHoaDons.All(m => m.MucApDungHoaDon >= 0 && m.PhanTramGiamGia is > 0 and <= 100),
-                    "Mức áp dụng hoặc phần trăm giảm không hợp lệ");
+                KiemMucHoaDon();
                 break;
             case "VOUCHER":
                 QuyTac.KiemTra(k.Vouchers.Count > 0, "Nhập ít nhất 1 mã voucher");
-                foreach (var v in k.Vouchers)
-                {
-                    v.MaVoucher = v.MaVoucher.Trim().ToUpper();
-                    QuyTac.KiemTra(v.MaVoucher.Length > 0, "Mã voucher không được trống");
-                    QuyTac.KiemTra(!_dal.TrungVoucher(v.MaVoucher, k.MaKm ?? ""), $"Mã voucher {v.MaVoucher} đã tồn tại");
-                    QuyTac.KiemTra(v.PhanTramGiamGia is > 0 and <= 100, "Phần trăm giảm phải từ 0 đến 100");
-                }
+                KiemVoucher();
+                break;
+            // Ket hop: 1 chuong trinh co the co ca SP giam gia, muc hoa don va voucher (it nhat 2 trong 3 loai).
+            // Khi tinh tien van khong cong don tren tong hoa don: voucher va muc hoa don chon 1 muc co loi nhat (TinhTien).
+            case "KET_HOP":
+                var soLoai = (k.SanPhams.Count > 0 ? 1 : 0) + (k.MucHoaDons.Count > 0 ? 1 : 0) + (k.Vouchers.Count > 0 ? 1 : 0);
+                QuyTac.KiemTra(soLoai >= 2, "Khuyến mãi kết hợp cần ít nhất 2 trong 3 loại: sản phẩm, mức hóa đơn, voucher");
+                KiemSanPham();
+                KiemMucHoaDon();
+                KiemVoucher();
                 break;
             case "THANH_VIEN_MOI":
                 var tv = k.ThanhVienMoi ?? throw new LoiNghiepVu("Nhập số đơn đầu và phần trăm giảm cho ưu đãi thành viên mới");
@@ -85,7 +105,7 @@ public class KhuyenMaiBLL
                 k.PhanTramGiamGia = tv.PhanTramGiamGia;
                 break;
             default:
-                throw new LoiNghiepVu("Hình thức khuyến mãi phải là SAN_PHAM, HOA_DON, VOUCHER hoặc THANH_VIEN_MOI");
+                throw new LoiNghiepVu("Hình thức khuyến mãi phải là SAN_PHAM, HOA_DON, VOUCHER, KET_HOP hoặc THANH_VIEN_MOI");
         }
     }
 

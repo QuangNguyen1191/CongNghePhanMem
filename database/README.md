@@ -31,6 +31,7 @@ không xóa dữ liệu, chạy lại nhiều lần vẫn an toàn, và tự th�
 | `KHACH_HANG.sdt_da_xac_thuc` + chỉ mục UNIQUE `UX_KH_sdt` | 1 SĐT = 1 khách: gom đơn của khách vãng lai, gắn vào tài khoản khi đăng ký |
 | `DON_DAT_HANG.nguon` (`TAI_KHOAN` / `VANG_LAI`), `email_nhan`, `ma_km` | Phân biệt đơn khách vãng lai, ghi KM đã áp lúc đặt |
 | `KHUYEN_MAI.hinh_thuc` thêm `THANH_VIEN_MOI` + bảng mới `CT_KM_THANH_VIEN_MOI` | Ưu đãi thành viên mới: giảm X% cho N đơn đầu đặt bằng tài khoản, tối đa Y đồng mỗi đơn |
+| `KHUYEN_MAI.hinh_thuc` thêm `KET_HOP` (12/2026) | Một chương trình áp dụng cả 3 loại: SP giảm giá + mức hóa đơn + voucher (ghi vào đủ 3 bảng chi tiết). CSDL đang chạy chỉ cần chạy lại `QL_BanThoiTrang_BoSung_v3.sql` |
 | `DON_DAT_HANG.yeu_cau_huy` (`CHO_DUYET` / `DA_DUYET` / `TU_CHOI`), `ly_do_huy`, `ngay_yeu_cau_huy`, `phan_hoi_huy`, `ngay_huy`, `nguoi_huy` (`KHACH` / `NHAN_VIEN`) | Khách xin hủy đơn đã xác nhận, nhân viên duyệt / từ chối; lưu lý do, ai hủy, lúc nào. Hủy theo yêu cầu được duyệt không tính bom hàng |
 | Bảng mới `HOAN_TIEN` (1 đơn tối đa 1 phiếu, `CHO_HOAN` → `DA_HOAN`) | Đơn đã chuyển khoản / online bị hủy thì tự sinh phiếu chờ hoàn tiền |
 

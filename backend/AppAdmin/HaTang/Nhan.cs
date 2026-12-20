@@ -97,6 +97,7 @@ public static class Nhan
         ["SAN_PHAM"] = K("Giảm theo sản phẩm", GiaoDien.ChuChinh),
         ["HOA_DON"] = K("Giảm theo hóa đơn", GiaoDien.ChuChinh),
         ["VOUCHER"] = K("Mã voucher", GiaoDien.ChuChinh),
+        ["KET_HOP"] = K("Kết hợp (SP + hóa đơn + voucher)", GiaoDien.ChuChinh),
         ["THANH_VIEN_MOI"] = K("Ưu đãi thành viên mới", GiaoDien.ChuChinh),
     };
 

@@ -2,9 +2,10 @@ using System.ComponentModel;
 
 namespace AppAdmin.CacHopThoai;
 
-// Them / sua chuong trinh khuyen mai 4 hinh thuc. Phan chi tiet doi theo hinh thuc:
+// Them / sua chuong trinh khuyen mai 5 hinh thuc. Phan chi tiet doi theo hinh thuc:
 //   SAN_PHAM: danh sach SKU + % giam    HOA_DON: cac muc tong tien + % giam
 //   VOUCHER : cac ma + % giam           THANH_VIEN_MOI: N don dau, X%, toi da Y dong
+//   KET_HOP : 1 chuong trinh ap dung ca 3 loai (SKU + muc hoa don + voucher), nhap o 3 tab con
 public sealed class FormKhuyenMai : FormNhap
 {
     private readonly KhuyenMaiDTO? _cu;
@@ -84,10 +85,36 @@ public sealed class FormKhuyenMai : FormNhap
         VeChiTiet();
     }
 
+    // Noi dang ve bang chi tiet: _chiTiet, hoac 1 tab con khi hinh thuc KET_HOP (ap dung ca 3 loai trong 1 chuong trinh)
+    private Control _dich = null!;
+
     private void VeChiTiet()
     {
         _chiTiet.Controls.Clear();
-        switch (Muc.Lay(_hinhThuc))
+        _dich = _chiTiet;
+        var hinhThuc = Muc.Lay(_hinhThuc);
+        if (hinhThuc == "KET_HOP")
+        {
+            // 3 tab con: san pham / muc hoa don / voucher. Khi tinh tien van khong cong don giam tren tong hoa don:
+            // gia tung SP lay % san pham, roi chon 1 muc co loi nhat giua voucher khach nhap va muc hoa don dat duoc.
+            var tabs = new TabControl { Dock = DockStyle.Fill, Font = GiaoDien.Chu };
+            foreach (var (ten, loai) in new[] { ("Theo sản phẩm", "SAN_PHAM"), ("Theo hóa đơn", "HOA_DON"), ("Voucher", "VOUCHER") })
+            {
+                var trang = new TabPage(ten) { BackColor = Color.White, Padding = new Padding(4) };
+                tabs.TabPages.Add(trang);
+                _dich = trang;
+                VeTheoLoai(loai);
+            }
+            _chiTiet.Controls.Add(tabs);
+            _dich = _chiTiet;
+            return;
+        }
+        VeTheoLoai(hinhThuc);
+    }
+
+    private void VeTheoLoai(string? hinhThuc)
+    {
+        switch (hinhThuc)
         {
             case "SAN_PHAM":
                 var g = BangSua(_dsSp, ("MaSp", "Mã SP", 80, true, null), ("PhanTramGiamGia", "% giảm", 90, false, "0.##"));
@@ -154,7 +181,7 @@ public sealed class FormKhuyenMai : FormNhap
                     AutoSize = true, MaximumSize = new Size(560, 0), ForeColor = GiaoDien.ChuPhu, Margin = new Padding(0, 10, 0, 0)
                 });
                 bang.SetColumnSpan(bang.Controls[^1], 2);
-                _chiTiet.Controls.Add(bang);
+                _dich.Controls.Add(bang);
                 break;
         }
     }
@@ -167,9 +194,13 @@ public sealed class FormKhuyenMai : FormNhap
         var chu = new Label { Text = ghiChu, AutoSize = true, MaximumSize = new Size(590, 0), ForeColor = GiaoDien.ChuPhu, Margin = new Padding(0, 4, 0, 0) };
         duoi.Controls.Add(chu);
         if (nuts.Length > 0) duoi.SetFlowBreak(nuts[^1], true);
-        _chiTiet.Controls.Add(g);
-        _chiTiet.Controls.Add(duoi);
+        _dich.Controls.Add(g);
+        _dich.Controls.Add(duoi);
     }
+
+    // Moi bang sua trong khung chi tiet (ke ca bang nam trong tab con cua hinh thuc KET_HOP)
+    private static IEnumerable<DataGridView> CacBang(Control goc) =>
+        goc.Controls.Cast<Control>().SelectMany(c => c is DataGridView g ? new[] { g } : CacBang(c));
 
     private static Button NutExcel(Action lam)
     {
@@ -282,15 +313,16 @@ public sealed class FormKhuyenMai : FormNhap
 
     protected override bool Luu()
     {
-        foreach (var g in _chiTiet.Controls.OfType<DataGridView>()) g.EndEdit();
+        foreach (var g in CacBang(_chiTiet)) g.EndEdit();
         var hinhThuc = Muc.Lay(_hinhThuc) ?? "";
+        var ketHop = hinhThuc == "KET_HOP";
         var k = new KhuyenMaiDTO
         {
             MaKm = _cu?.MaKm ?? "", TenKm = _ten.Text, HinhThuc = hinhThuc, NgayBd = _bd.Value.Date, NgayKt = _kt.Value.Date,
             PhanTramGiamGia = _coPhanTram.Checked ? _phanTram.Value : null,
-            SanPhams = hinhThuc == "SAN_PHAM" ? _dsSp.ToList() : new(),
-            MucHoaDons = hinhThuc == "HOA_DON" ? _dsMuc.Where(m => m.PhanTramGiamGia > 0 || m.MucApDungHoaDon > 0).ToList() : new(),
-            Vouchers = hinhThuc == "VOUCHER" ? _dsVoucher.Where(v => !string.IsNullOrWhiteSpace(v.MaVoucher)).ToList() : new(),
+            SanPhams = hinhThuc == "SAN_PHAM" || ketHop ? _dsSp.ToList() : new(),
+            MucHoaDons = hinhThuc == "HOA_DON" || ketHop ? _dsMuc.Where(m => m.PhanTramGiamGia > 0 || m.MucApDungHoaDon > 0).ToList() : new(),
+            Vouchers = hinhThuc == "VOUCHER" || ketHop ? _dsVoucher.Where(v => !string.IsNullOrWhiteSpace(v.MaVoucher)).ToList() : new(),
             ThanhVienMoi = hinhThuc == "THANH_VIEN_MOI"
                 ? new CtKmThanhVienMoiDTO
                 {
